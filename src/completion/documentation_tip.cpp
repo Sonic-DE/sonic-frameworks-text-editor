@@ -6,8 +6,17 @@
 #include "documentation_tip.h"
 
 #include <QDebug>
+#include <QDesktopServices>
 #include <QHBoxLayout>
-#include <QScreen>
+#include <QUrl>
+
+// Qt's own guess takes plain text that only mentions a tag for HTML
+static bool isHtmlDocument(const QString& s)
+{
+    const auto text = QStringView(s).trimmed();
+    return (text.startsWith(QLatin1String("<!DOCTYPE html"), Qt::CaseInsensitive) || text.startsWith(QLatin1String("<html"), Qt::CaseInsensitive))
+        && text.endsWith(QLatin1String("</html>"), Qt::CaseInsensitive);
+}
 
 DocTip::DocTip(QWidget *parent)
     : QFrame(parent)
@@ -16,6 +25,14 @@ DocTip::DocTip(QWidget *parent)
     setFocusPolicy(Qt::NoFocus);
 
     m_textView->setFrameStyle(QFrame::Box | QFrame::Raised);
+
+    // following a link inside the text view would replace the documentation
+    m_textView->setOpenLinks(false);
+    connect(m_textView, &QTextBrowser::anchorClicked, this, [](const QUrl& url) {
+        if (url.scheme() == QLatin1String("https") || url.scheme() == QLatin1String("http")) {
+            QDesktopServices::openUrl(url);
+        }
+    });
 
     setFixedWidth(250);
     setFixedHeight(150);
@@ -43,10 +60,15 @@ void DocTip::clearWidgets()
 
 void DocTip::setText(const QString &s)
 {
-    m_textView->setPlainText(s);
+    if (isHtmlDocument(s)) {
+        m_textView->setHtml(s);
+    } else {
+        // setPlainText() keeps the format at the cursor, left over from earlier HTML
+        m_textView->setCurrentCharFormat({});
+        m_textView->setPlainText(s);
+    }
     if (m_stack.currentWidget() != m_textView) {
-        m_stack.removeWidget(m_stack.currentWidget());
-        m_stack.addWidget(m_textView);
+        setWidget(m_textView);
     }
     Q_ASSERT(m_stack.count() == 1);
 }
