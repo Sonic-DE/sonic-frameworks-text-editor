@@ -230,6 +230,10 @@ KateSearchBar::~KateSearchBar()
 
 void KateSearchBar::closed()
 {
+    // a still running job must not add highlights again
+    m_highlightRanges.clear();
+    onPowerCancelFindOrReplace();
+
     // remove search from the view bar, because it vertically bloats up the
     // stacked layout in KateViewBar.
     if (viewBar()) {
@@ -495,6 +499,11 @@ void KateSearchBar::onReturnPressed()
 
 bool KateSearchBar::findOrReplace(SearchDirection searchDirection, const QString *replacement)
 {
+    // A running find/replace all job uses the working range
+    if (!m_cancelFindOrReplace) {
+        return false;
+    }
+
     // What to find?
     if (searchPattern().isEmpty()) {
         return false; // == Pattern error
@@ -788,8 +797,14 @@ void KateSearchBar::beginFindOrReplaceAll(Range inputRange, const QString &repla
 
     m_highlightRanges.clear();
     m_inputRange = inputRange;
+    delete m_workingRange; // may be left from a selection-only search
     m_workingRange = m_view->doc()->newMovingRange(m_inputRange);
     m_replacement = replacement;
+    m_jobPattern = searchPattern();
+    m_jobReplacement = replacement;
+    m_jobOptions = searchOptions(SearchForward);
+    // Ignore block mode if selectionOnly option is disabled (see bug 456367)
+    m_jobBlockMode = m_view->selection() && m_view->blockSelection() && selectionOnly();
     m_replaceMode = replaceMode;
     m_matchCounter = 0;
     m_cancelFindOrReplace = false; // Ensure we have a GO!
@@ -799,17 +814,17 @@ void KateSearchBar::beginFindOrReplaceAll(Range inputRange, const QString &repla
 
 void KateSearchBar::findOrReplaceAll()
 {
-    const SearchOptions enabledOptions = searchOptions(SearchForward);
+    // The job was finished while this step was queued
+    if (m_cancelFindOrReplace) {
+        return;
+    }
 
     // we highlight all ranges of a replace, up to some hard limit
     // e.g. if you replace 100000 things, rendering will break down otherwise ;=)
     const int maxHighlightings = 65536;
 
     // reuse match object to avoid massive moving range creation
-    KateMatch match(m_view->doc(), enabledOptions);
-
-    // Ignore block mode if selectionOnly option is disabled (see bug 456367)
-    bool block = m_view->selection() && m_view->blockSelection() && selectionOnly();
+    KateMatch match(m_view->doc(), m_jobOptions);
 
     int line = m_inputRange.start().line();
 
@@ -822,7 +837,7 @@ void KateSearchBar::findOrReplaceAll()
     // Use a simple range in the loop to avoid needless work
     KTextEditor::Range workingRangeCopy = m_workingRange->toRange();
     do {
-        if (block) {
+        if (m_jobBlockMode) {
             delete m_workingRange; // Never forget that!
             m_workingRange = m_view->doc()->newMovingRange(m_view->doc()->rangeOnLine(m_inputRange, line));
             workingRangeCopy = m_workingRange->toRange();
@@ -830,7 +845,7 @@ void KateSearchBar::findOrReplaceAll()
 
         do {
             int currentSearchLine = workingRangeCopy.start().line();
-            match.searchText(workingRangeCopy, searchPattern());
+            match.searchText(workingRangeCopy, m_jobPattern);
             if (!match.isValid()) {
                 done = true;
                 break;
@@ -845,7 +860,7 @@ void KateSearchBar::findOrReplaceAll()
                 }
 
                 // Replace
-                lastRange = match.replace(m_replacement, false, ++m_matchCounter);
+                lastRange = match.replace(m_jobReplacement, false, ++m_matchCounter);
                 // update working range as text must have changed now
                 workingRangeCopy = m_workingRange->toRange();
             } else {
@@ -856,8 +871,9 @@ void KateSearchBar::findOrReplaceAll()
             // remember ranges if limit not reached
             if (m_matchCounter < maxHighlightings) {
                 m_highlightRanges.push_back(lastRange);
-            } else {
+            } else if (m_matchCounter == maxHighlightings) {
                 m_highlightRanges.clear();
+                clearHighlights();
                 // TODO Info user that highlighting is disabled
             }
 
@@ -889,7 +905,7 @@ void KateSearchBar::findOrReplaceAll()
 
         } while (!m_cancelFindOrReplace && !timeOut);
 
-    } while (!m_cancelFindOrReplace && !timeOut && block && ++line <= m_inputRange.end().line());
+    } while (!m_cancelFindOrReplace && !timeOut && m_jobBlockMode && ++line <= m_inputRange.end().line());
 
     // update m_workingRange
     m_workingRange->setRange(workingRangeCopy);
@@ -897,10 +913,35 @@ void KateSearchBar::findOrReplaceAll()
     if (done || m_cancelFindOrReplace) {
         Q_EMIT findOrReplaceAllFinished();
     } else if (timeOut) {
+        // The document may be edited before the next step, only the highlights move along
+        addHighlights();
         QTimer::singleShot(0, this, &KateSearchBar::findOrReplaceAll);
     }
 
     showResultMessage();
+}
+
+void KateSearchBar::addHighlights()
+{
+    // Add ScrollBarMarks
+    if (!m_highlightRanges.empty()) {
+        m_view->document()->setMarkDescription(KTextEditor::Document::SearchMatch, i18n("SearchHighLight"));
+        m_view->document()->setMarkIcon(KTextEditor::Document::SearchMatch, QIcon());
+        for (const Range& r : m_highlightRanges) {
+            m_view->document()->addMark(r.start().line(), KTextEditor::Document::SearchMatch);
+        }
+    }
+
+    // Add highlights
+    for (const Range& r : std::as_const(m_highlightRanges)) {
+        if (m_replaceMode) {
+            highlightReplacement(r);
+        } else {
+            highlightMatch(r);
+        }
+    }
+
+    m_highlightRanges.clear();
 }
 
 void KateSearchBar::endFindOrReplaceAll()
@@ -915,28 +956,11 @@ void KateSearchBar::endFindOrReplaceAll()
         }
     }
 
-    // Add ScrollBarMarks
-    if (!m_highlightRanges.empty()) {
-        m_view->document()->setMarkDescription(KTextEditor::Document::SearchMatch, i18n("SearchHighLight"));
-        m_view->document()->setMarkIcon(KTextEditor::Document::SearchMatch, QIcon());
-        for (const Range &r : m_highlightRanges) {
-            m_view->document()->addMark(r.start().line(), KTextEditor::Document::SearchMatch);
-        }
-    }
+    addHighlights();
 
-    // Add highlights
     if (m_replaceMode) {
-        for (const Range &r : std::as_const(m_highlightRanges)) {
-            highlightReplacement(r);
-        }
         // Never merge replace actions with other replace actions/user actions
         m_view->doc()->undoManager()->undoSafePoint();
-
-    } else {
-        for (const Range &r : std::as_const(m_highlightRanges)) {
-            highlightMatch(r);
-        }
-        //         indicateMatch(m_matchCounter > 0 ? MatchFound : MatchMismatch); TODO
     }
 
     // Clean-Up the still hold MovingRange
@@ -1714,8 +1738,9 @@ bool KateSearchBar::eventFilter(QObject *obj, QEvent *event)
 
 void KateSearchBar::updateSelectionOnly()
 {
-    // Make sure the previous selection-only search range is not used anymore
-    if (m_workingRange && !m_selectionChangedByUndoRedo) {
+    // Make sure the previous selection-only search range is not used anymore,
+    // but keep the one of a running find/replace all job
+    if (m_workingRange && m_cancelFindOrReplace && !m_selectionChangedByUndoRedo) {
         delete m_workingRange;
         m_workingRange = nullptr;
     }
@@ -1792,7 +1817,10 @@ void KateSearchBar::onPowerReplacmentContextMenuRequest()
 
 void KateSearchBar::onPowerCancelFindOrReplace()
 {
-    m_cancelFindOrReplace = true;
+    // Finish right here, the next step is only queued
+    if (!m_cancelFindOrReplace) {
+        Q_EMIT findOrReplaceAllFinished();
+    }
 }
 
 bool KateSearchBar::isPower() const

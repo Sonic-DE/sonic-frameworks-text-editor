@@ -72,6 +72,12 @@ private Q_SLOTS:
     void testReplaceEscapeSequence();
 
     void testFindAgainKeepsFocus();
+
+    void testEscapeClearsSearchHighlights();
+
+    void testStopRunningReplaceAll_data();
+    void testStopRunningReplaceAll();
+    void testReplaceAllKeepsItsInput();
 };
 
 #endif

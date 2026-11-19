@@ -190,6 +190,9 @@ private:
     void highlightMatch(KTextEditor::Range range);
     KTEXTEDITOR_NO_EXPORT
     void highlightReplacement(KTextEditor::Range range);
+    /// Turn the ranges found so far by a find/replace all job into marks and highlights
+    KTEXTEDITOR_NO_EXPORT
+    void addHighlights();
     KTEXTEDITOR_NO_EXPORT
     void indicateMatch(MatchResult matchResult);
     KTEXTEDITOR_NO_EXPORT
@@ -239,6 +242,12 @@ private:
     bool m_cancelFindOrReplace = true;
     bool m_selectionChangedByUndoRedo = false;
     std::vector<KTextEditor::Range> m_highlightRanges;
+
+    // Input of the running find/replace all job, the widgets may change between its steps
+    QString m_jobPattern;
+    QString m_jobReplacement;
+    KTextEditor::SearchOptions m_jobOptions;
+    bool m_jobBlockMode = false;
 
     // attribute to highlight matches with
     KTextEditor::Attribute::Ptr highlightMatchAttribute;

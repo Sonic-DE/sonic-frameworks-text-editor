@@ -916,4 +916,134 @@ void SearchBarTest::testFindAgainKeepsFocus()
     QVERIFY(searchBar->isAncestorOf(QApplication::focusWidget()));
 }
 
+void SearchBarTest::testEscapeClearsSearchHighlights()
+{
+    KTextEditor::DocumentPrivate doc;
+    KTextEditor::ViewPrivate view(&doc, nullptr);
+    view.resize(400, 300);
+    view.show();
+
+    doc.setText(QStringLiteral("foo bar foo\nfoo\n"));
+
+    view.find();
+    auto searchBar = view.findChild<KateSearchBar *>();
+    QVERIFY(searchBar);
+    searchBar->enterPowerMode();
+    QVERIFY(searchBar->isVisible());
+
+    searchBar->setSearchPattern(QStringLiteral("foo"));
+    searchBar->findAll();
+    QCOMPARE(searchBar->m_hlRanges.size(), 3);
+
+    QWidget *target = searchBar->focusWidget() ? searchBar->focusWidget() : searchBar;
+    QKeyEvent shortcutOverride(QEvent::ShortcutOverride, Qt::Key_Escape, Qt::NoModifier);
+    QCoreApplication::sendEvent(target, &shortcutOverride);
+    if (!shortcutOverride.isAccepted()) {
+        QKeyEvent keyPress(QEvent::KeyPress, Qt::Key_Escape, Qt::NoModifier);
+        QCoreApplication::sendEvent(target, &keyPress);
+    }
+
+    QVERIFY(!searchBar->isVisible());
+    QVERIFY(searchBar->m_hlRanges.isEmpty());
+}
+
+void SearchBarTest::testStopRunningReplaceAll_data()
+{
+    QTest::addColumn<bool>("close");
+
+    QTest::newRow("cancel") << false;
+    QTest::newRow("close") << true;
+}
+
+void SearchBarTest::testStopRunningReplaceAll()
+{
+    QFETCH(bool, close);
+
+    // enough lines that the job needs more than one step
+    QStringList lines(120000, QStringLiteral("x"));
+    for (int i = 0; i < lines.size(); i += 1000) {
+        lines[i] = QStringLiteral("foo");
+    }
+    KTextEditor::DocumentPrivate doc;
+    KTextEditor::ViewPrivate view(&doc, nullptr);
+    view.resize(400, 300);
+    view.show();
+    const QString original = lines.join(QLatin1Char('\n'));
+    doc.setText(original);
+
+    view.find();
+    auto searchBar = view.findChild<KateSearchBar*>();
+    QVERIFY(searchBar);
+    searchBar->enterPowerMode();
+    searchBar->setSearchPattern(QStringLiteral("foo"));
+    searchBar->setReplacementPattern(QStringLiteral("bar"));
+    searchBar->setSelectionOnly(false);
+    searchBar->replaceAll();
+    QVERIFY(!searchBar->m_cancelFindOrReplace);
+    QVERIFY(doc.isEditRunning());
+
+    // neither a search nor a changed selection may disturb the job
+    searchBar->findNext();
+    view.setSelection(KTextEditor::Range(0, 0, 1, 1));
+    QVERIFY(searchBar->m_workingRange);
+
+    if (close) {
+        QVERIFY(QMetaObject::invokeMethod(searchBar, "hideMe"));
+        QVERIFY(searchBar->m_hlRanges.isEmpty());
+    } else {
+        searchBar->m_powerUi->cancel->click();
+        QVERIFY(!searchBar->m_hlRanges.isEmpty());
+    }
+    QVERIFY(searchBar->m_cancelFindOrReplace);
+    QVERIFY(!searchBar->m_workingRange);
+    QVERIFY(!doc.isEditRunning());
+
+    // the queued step must do nothing, also with the search bar open again
+    const QString stopped = doc.text();
+    QVERIFY(stopped.startsWith(QLatin1String("bar")));
+    QVERIFY(stopped.contains(QLatin1String("foo")));
+    view.find();
+    const auto highlights = searchBar->m_hlRanges.size();
+    QCoreApplication::processEvents();
+    QCOMPARE(doc.text(), stopped);
+    QCOMPARE(searchBar->m_hlRanges.size(), highlights);
+
+    doc.undo();
+    QCOMPARE(doc.text(), original);
+}
+
+void SearchBarTest::testReplaceAllKeepsItsInput()
+{
+    QStringList lines(120000, QStringLiteral("x"));
+    for (int i = 0; i < lines.size(); i += 1000) {
+        lines[i] = QStringLiteral("foo");
+    }
+    KTextEditor::DocumentPrivate doc;
+    KTextEditor::ViewPrivate view(&doc, nullptr);
+    KateViewConfig config(&view);
+    doc.setText(lines.join(QLatin1Char('\n')));
+
+    KateSearchBar bar(true, &view, &config);
+    bar.setSearchPattern(QStringLiteral("foo"));
+    bar.setReplacementPattern(QStringLiteral("bar"));
+    bar.setSelectionOnly(false);
+    bar.replaceAll();
+    QVERIFY(!bar.m_cancelFindOrReplace);
+
+    bar.setSearchPattern(QStringLiteral("x"));
+    bar.setReplacementPattern(QStringLiteral("y"));
+    // the highlights must follow an edit made between two steps
+    QVERIFY(doc.insertLine(0, QStringLiteral("new")));
+    QTRY_VERIFY(bar.m_cancelFindOrReplace);
+
+    const auto replaced = lines.count(QStringLiteral("foo"));
+    lines.replaceInStrings(QStringLiteral("foo"), QStringLiteral("bar"));
+    lines.prepend(QStringLiteral("new"));
+    QCOMPARE(doc.text(), lines.join(QLatin1Char('\n')));
+    QCOMPARE(bar.m_hlRanges.size(), replaced);
+    for (const auto* highlight : std::as_const(bar.m_hlRanges)) {
+        QCOMPARE(doc.text(highlight->toRange()), QStringLiteral("bar"));
+    }
+}
+
 #include "moc_searchbar_test.cpp"
