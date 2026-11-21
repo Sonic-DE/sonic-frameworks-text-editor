@@ -32,6 +32,8 @@ private Q_SLOTS:
     void testSelection();
     void testSelectionOccurrenceHighlights_data();
     void testSelectionOccurrenceHighlights();
+    void testSelectionOccurrenceHighlightedText_data();
+    void testSelectionOccurrenceHighlightedText();
     void testSelectionOccurrenceLiteralMatches();
     void testDeselectByArrowKeys_data();
     void testDeselectByArrowKeys();

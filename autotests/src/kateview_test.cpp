@@ -127,9 +127,7 @@ void KateViewTest::testSelectionOccurrenceHighlights_data()
 {
     QTest::addColumn<Range>("rejectedSelection");
     QTest::newRow("deselected") << Range::invalid();
-    QTest::newRow("single-character") << Range(0, 0, 0, 1);
-    QTest::newRow("leading-space") << Range(0, 3, 0, 7);
-    QTest::newRow("trailing-space") << Range(0, 0, 0, 4);
+    QTest::newRow("only-space") << Range(0, 3, 0, 4);
     QTest::newRow("multiline") << Range(0, 0, 1, 3);
 }
 
@@ -178,6 +176,36 @@ void KateViewTest::testSelectionOccurrenceHighlights()
     // Selecting the original text again must recreate its occurrence highlights.
     QVERIFY(view->setSelection(Range(0, 0, 0, 3)));
     QVERIFY(highlightCount() > 0);
+}
+
+void KateViewTest::testSelectionOccurrenceHighlightedText_data()
+{
+    QTest::addColumn<Range>("selection");
+    QTest::newRow("single-character") << Range(0, 0, 0, 1);
+    QTest::newRow("leading-space") << Range(0, 3, 0, 7);
+    QTest::newRow("trailing-space") << Range(0, 0, 0, 4);
+}
+
+void KateViewTest::testSelectionOccurrenceHighlightedText()
+{
+    QFETCH(Range, selection);
+    KTextEditor::DocumentPrivate doc(false, false);
+    QVERIFY(doc.setText(QStringLiteral("foo foo\nfoo foo")));
+    auto view = static_cast<KTextEditor::ViewPrivate*>(doc.createView(nullptr));
+    view->setInputMode(View::NormalInputMode, false);
+    view->resize(400, 300);
+    view->show();
+    QCoreApplication::processEvents();
+    QVERIFY(view->setSelection(selection));
+
+    int count = 0;
+    for (auto range : doc.buffer().rangesForLine(1, view, true)) {
+        if (range->zDepth() == -90000.0) {
+            QCOMPARE(doc.text(range->toRange()), view->selectionText());
+            ++count;
+        }
+    }
+    QVERIFY(count > 0);
 }
 
 void KateViewTest::testSelectionOccurrenceLiteralMatches()
