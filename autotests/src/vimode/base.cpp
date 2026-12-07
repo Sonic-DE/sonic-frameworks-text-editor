@@ -316,7 +316,11 @@ void BaseTest::ensureKateViewVisible()
 {
     mainWindow->show();
     kate_view->show();
+    // activateWindow() doesn't make the window active on the offscreen platform
+    QT_WARNING_PUSH
+    QT_WARNING_DISABLE_DEPRECATED
     QApplication::setActiveWindow(mainWindow);
+    QT_WARNING_POP
     kate_view->setFocus();
     const QDateTime startTime = QDateTime::currentDateTime();
     while (startTime.msecsTo(QDateTime::currentDateTime()) < 3000 && !mainWindow->isActiveWindow()) {
