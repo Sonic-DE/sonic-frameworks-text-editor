@@ -52,7 +52,11 @@ EmulatedCommandBarSetUpAndTearDown::EmulatedCommandBarSetUpAndTearDown(KateViInp
 {
     m_window->show();
     m_view->show();
+    // activateWindow() doesn't make the window active on the offscreen platform
+    QT_WARNING_PUSH
+    QT_WARNING_DISABLE_DEPRECATED
     QApplication::setActiveWindow(m_window);
+    QT_WARNING_POP
     m_view->setFocus();
     KateViewConfig::global()->setValue(KateViewConfig::ViInputModeStealKeys, true);
     m_window->installEventFilter(&m_windowKeepActive);

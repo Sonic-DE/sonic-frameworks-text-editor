@@ -69,7 +69,11 @@ void CompletionTest::init()
     m_doc->setText(QStringLiteral("aa bb cc\ndd"));
 
     KTextEditor::View *v = m_doc->createView(nullptr);
+    // activateWindow() doesn't make the window active on the offscreen platform
+    QT_WARNING_PUSH
+    QT_WARNING_DISABLE_DEPRECATED
     QApplication::setActiveWindow(v);
+    QT_WARNING_POP
     m_view = static_cast<KTextEditor::ViewPrivate *>(v);
     Q_ASSERT(m_view);
 
