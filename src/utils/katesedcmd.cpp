@@ -10,8 +10,8 @@
 
 #include "katedocument.h"
 #include "kateglobal.h"
-#include "katepartdebug.h"
 #include "kateview.h"
+#include <Sonic/Logging/Log>
 
 #include <KLocalizedString>
 
@@ -64,9 +64,9 @@ static void exchangeAbbrevs(QString &str)
 
 bool KateCommands::SedReplace::exec(class KTextEditor::View *view, const QString &cmd, QString &msg, const KTextEditor::Range &r)
 {
-    qCDebug(LOG_KTE) << "SedReplace::execCmd( " << cmd << " )";
+    sonicDebug() << "SedReplace::execCmd( " << cmd << " )";
     if (r.isValid()) {
-        qCDebug(LOG_KTE) << "Range: " << r;
+        sonicDebug() << "Range: " << r;
     }
 
     int findBeginPos = -1;
@@ -84,11 +84,11 @@ bool KateCommands::SedReplace::exec(class KTextEditor::View *view, const QString
     const bool interactive = searchParamsString.contains(QLatin1Char('c'));
 
     QString find = cmd.mid(findBeginPos, findEndPos - findBeginPos + 1);
-    qCDebug(LOG_KTE) << "SedReplace: find =" << find;
+    sonicDebug() << "SedReplace: find =" << find;
 
     QString replace = cmd.mid(replaceBeginPos, replaceEndPos - replaceBeginPos + 1);
     exchangeAbbrevs(replace);
-    qCDebug(LOG_KTE) << "SedReplace: replace =" << replace;
+    sonicDebug() << "SedReplace: replace =" << replace;
 
     if (find.isEmpty()) {
         // Nothing to do.
@@ -130,7 +130,7 @@ bool KateCommands::SedReplace::exec(class KTextEditor::View *view, const QString
 
 bool KateCommands::SedReplace::interactiveSedReplace(KTextEditor::ViewPrivate *, std::shared_ptr<InteractiveSedReplacer>)
 {
-    qCDebug(LOG_KTE) << "Interactive sedreplace is only currently supported with Vi mode plus Vi emulated command bar.";
+    sonicDebug() << "Interactive sedreplace is only currently supported with Vi mode plus Vi emulated command bar.";
     return false;
 }
 
@@ -149,7 +149,7 @@ bool KateCommands::SedReplace::parse(const QString &sedReplaceString,
     }
 
     const QString d = match.captured(1);
-    qCDebug(LOG_KTE) << "SedReplace: delimiter is '" << d << "'";
+    sonicDebug() << "SedReplace: delimiter is '" << d << "'";
 
     QRegularExpression splitter(QStringLiteral("^s\\s*") + d + QLatin1String("((?:[^\\\\\\") + d + QLatin1String("]|\\\\.)*)\\") + d
                                     + QLatin1String("((?:[^\\\\\\") + d + QLatin1String("]|\\\\.)*)(\\") + d + QLatin1String("[igc]{0,3})?$"),

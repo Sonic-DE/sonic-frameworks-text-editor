@@ -7,7 +7,7 @@
 #include "editorconfig.h"
 #include "kateconfig.h"
 #include "katedocument.h"
-#include "katepartdebug.h"
+#include <Sonic/Logging/Log>
 
 /**
  * @return whether a string value could be converted to a bool value as
@@ -58,11 +58,11 @@ int EditorConfig::parse()
 
     if (code != 0) {
         if (code == EDITORCONFIG_PARSE_MEMORY_ERROR) {
-            qCDebug(LOG_KTE) << "Failed to parse .editorconfig, memory error occurred";
+            sonicDebug() << "Failed to parse .editorconfig, memory error occurred";
         } else if (code > 0) {
-            qCDebug(LOG_KTE) << "Failed to parse .editorconfig, error in line" << code;
+            sonicDebug() << "Failed to parse .editorconfig, error in line" << code;
         } else {
-            qCDebug(LOG_KTE) << "Failed to parse .editorconfig, unknown error";
+            sonicDebug() << "Failed to parse .editorconfig, unknown error";
         }
 
         return code;
@@ -109,7 +109,7 @@ int EditorConfig::parse()
                 m_document->config()->setEol(intValue);
                 m_document->config()->setAllowEolDetection(false);
             } else {
-                qCDebug(LOG_KTE) << "End of line in .editorconfig other than unix/dos/mac";
+                sonicDebug() << "End of line in .editorconfig other than unix/dos/mac";
             }
         } else if (QLatin1String("indent_size") == key) {
             if (QLatin1String("tab") == value) {
@@ -118,7 +118,7 @@ int EditorConfig::parse()
                 m_document->config()->setIndentationWidth(intValue);
                 indentSizeSet = true;
             } else {
-                qCDebug(LOG_KTE) << "Indent size in .editorconfig not a number, nor tab";
+                sonicDebug() << "Indent size in .editorconfig not a number, nor tab";
             }
         } else if (QLatin1String("indent_style") == key) {
             if (QLatin1String("tab") == value) {
@@ -126,7 +126,7 @@ int EditorConfig::parse()
             } else if (QLatin1String("space") == value) {
                 m_document->config()->setReplaceTabsDyn(true);
             } else {
-                qCDebug(LOG_KTE) << "Indent style in .editorconfig other than tab or space";
+                sonicDebug() << "Indent style in .editorconfig other than tab or space";
             }
         } else if (QLatin1String("insert_final_newline") == key && checkBoolValue(value, &boolValue)) {
             m_document->config()->setNewLineAtEof(boolValue);

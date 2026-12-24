@@ -25,7 +25,7 @@
 #include "ktexteditor/inlinenote.h"
 #include "ktexteditor/inlinenoteprovider.h"
 
-#include "katepartdebug.h"
+#include <Sonic/Logging/Log>
 
 #include <QBrush>
 #include <QPaintEngine>
@@ -641,7 +641,7 @@ void KateRenderer::paintTextLine(QPainter &paint,
 {
     Q_ASSERT(range->isValid());
 
-    //   qCDebug(LOG_KTE)<<"KateRenderer::paintTextLine";
+    //   sonicDebug()<<"KateRenderer::paintTextLine";
 
     // font data
     const QFontMetricsF &fm = m_fontMetrics;

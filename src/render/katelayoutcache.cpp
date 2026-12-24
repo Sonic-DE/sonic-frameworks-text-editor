@@ -8,9 +8,9 @@
 #include "katelayoutcache.h"
 
 #include "katedocument.h"
-#include "katepartdebug.h"
 #include "katerenderer.h"
 #include "kateview.h"
+#include <Sonic/Logging/Log>
 
 namespace
 {
@@ -133,7 +133,7 @@ KateLayoutCache::KateLayoutCache(KateRenderer *renderer, QObject *parent)
 
 void KateLayoutCache::updateViewCache(const KTextEditor::Cursor startPos, int newViewLineCount, int viewLinesScrolled)
 {
-    // qCDebug(LOG_KTE) << startPos << " nvlc " << newViewLineCount << " vls " << viewLinesScrolled;
+    // sonicDebug() << startPos << " nvlc " << newViewLineCount << " vls " << viewLinesScrolled;
 
     int oldViewLineCount = static_cast<int>(m_textLayouts.size());
     if (newViewLineCount == -1) {
@@ -219,7 +219,7 @@ void KateLayoutCache::updateViewCache(const KTextEditor::Cursor startPos, int ne
             m_textLayouts.push_back(l->viewLine(_viewLine));
         }
 
-        // qCDebug(LOG_KTE) << "Laid out line " << realLine << " (" << l << "), viewLine " << _viewLine << " (" << m_textLayouts[i].kateLineLayout().data() <<
+        // sonicDebug() << "Laid out line " << realLine << " (" << l << "), viewLine " << _viewLine << " (" << m_textLayouts[i].kateLineLayout().data() <<
         // ")"; m_textLayouts[i].debugOutput();
 
         _viewLine++;
@@ -443,12 +443,12 @@ int KateLayoutCache::viewLineCount(int realLine)
 
 void KateLayoutCache::viewCacheDebugOutput() const
 {
-    qCDebug(LOG_KTE) << "Printing values for " << m_textLayouts.size() << " lines:";
+    sonicDebug() << "Printing values for " << m_textLayouts.size() << " lines:";
     for (const KateTextLayout &t : std::as_const(m_textLayouts)) {
         if (t.isValid()) {
             t.debugOutput();
         } else {
-            qCDebug(LOG_KTE) << "Line Invalid.";
+            sonicDebug() << "Line Invalid.";
         }
     }
 }
@@ -500,7 +500,7 @@ void KateLayoutCache::setWrap(bool wrap)
 void KateLayoutCache::relayoutLines(int startRealLine, int endRealLine)
 {
     if (startRealLine > endRealLine) {
-        qCWarning(LOG_KTE) << "start" << startRealLine << "before end" << endRealLine;
+        sonicWarning() << "start" << startRealLine << "before end" << endRealLine;
     }
 
     m_lineLayouts.relayoutLines(startRealLine, endRealLine);

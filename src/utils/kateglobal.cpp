@@ -54,6 +54,10 @@
 #include <QTextToSpeech>
 #include <QTimer>
 
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.frameworks.texteditor")
+
 KTextEditor::EditorPrivate::EditorPrivate(QPointer<KTextEditor::EditorPrivate> &staticInstance)
     : KTextEditor::Editor(this)
     , m_aboutData(QStringLiteral("katepart"),

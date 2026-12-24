@@ -12,6 +12,8 @@
 #include <ktexteditor/document.h>
 #include <ktexteditor/view.h>
 
+#include <Sonic/Logging/Log>
+
 CodeCompletionTestModel::CodeCompletionTestModel(KTextEditor::View *parent, const QString &startText)
     : KTextEditor::CodeCompletionModel(parent)
     , m_startText(startText)
@@ -149,7 +151,7 @@ void CodeCompletionTestModel::completionInvoked(KTextEditor::View *view, const K
     if (m_autoStartText) {
         m_startText = view->document()->text(KTextEditor::Range(range.start(), view->cursorPosition()));
     }
-    qDebug() << m_startText;
+    sonicDebug() << m_startText;
 }
 
 AbbreviationCodeCompletionTestModel::AbbreviationCodeCompletionTestModel(KTextEditor::View *parent, const QString &startText)

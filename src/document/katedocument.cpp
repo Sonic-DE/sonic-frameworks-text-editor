@@ -24,7 +24,6 @@
 #include "katehighlight.h"
 #include "kateindentdetecter.h"
 #include "katemodemanager.h"
-#include "katepartdebug.h"
 #include "kateplaintextsearch.h"
 #include "kateregexpsearch.h"
 #include "katerenderer.h"
@@ -41,6 +40,7 @@
 #include "spellcheck/prefixstore.h"
 #include "spellcheck/spellcheck.h"
 #include <QChar>
+#include <Sonic/Logging/Log>
 #include <fcntl.h>
 
 #if EDITORCONFIG_FOUND
@@ -85,11 +85,11 @@
 // END  includes
 
 #if 0
-#define EDIT_DEBUG qCDebug(LOG_KTE)
+#define EDIT_DEBUG sonicDebug()
 #else
-#define EDIT_DEBUG                                                                                                                                             \
-    if (0)                                                                                                                                                     \
-    qCDebug(LOG_KTE)
+#define EDIT_DEBUG \
+    if (0)         \
+    sonicDebug()
 #endif
 
 template<class C, class E>
@@ -445,7 +445,7 @@ QString KTextEditor::DocumentPrivate::text() const
 QString KTextEditor::DocumentPrivate::text(KTextEditor::Range range, bool blockwise) const
 {
     if (!range.isValid()) {
-        qCWarning(LOG_KTE) << "Text requested for invalid range" << range;
+        sonicWarning() << "Text requested for invalid range" << range;
         return QString();
     }
 
@@ -546,7 +546,7 @@ QStringList KTextEditor::DocumentPrivate::textLines(KTextEditor::Range range, bo
     QStringList ret;
 
     if (!range.isValid()) {
-        qCWarning(LOG_KTE) << "Text requested for invalid range" << range;
+        sonicWarning() << "Text requested for invalid range" << range;
         return ret;
     }
 
@@ -1104,13 +1104,13 @@ bool KTextEditor::DocumentPrivate::wrapText(int startLine, int endLine)
     for (int line = startLine; (line <= endLine) && (line < lines()); line++) {
         Kate::TextLine l = kateTextLine(line);
 
-        // qCDebug(LOG_KTE) << "try wrap line: " << line;
+        // sonicDebug() << "try wrap line: " << line;
 
         if (l.virtualLength(m_buffer->tabWidth()) > col) {
             bool nextlValid = line + 1 < lines();
             Kate::TextLine nextl = kateTextLine(line + 1);
 
-            // qCDebug(LOG_KTE) << "do wrap line: " << line;
+            // sonicDebug() << "do wrap line: " << line;
 
             int eolPosition = l.length() - 1;
 
@@ -2685,8 +2685,8 @@ bool KTextEditor::DocumentPrivate::createBackupFile()
         u.setPath(u.path() + backupPrefix + fileName + backupSuffix);
     }
 
-    qCDebug(LOG_KTE) << "backup src file name: " << url();
-    qCDebug(LOG_KTE) << "backup dst file name: " << u;
+    sonicDebug() << "backup src file name: " << url();
+    sonicDebug() << "backup dst file name: " << u;
 
     // handle the backup...
     bool backupSuccess = false;
@@ -5314,7 +5314,7 @@ void KTextEditor::DocumentPrivate::readVariableLine(const QString &t, KTextEdito
     if (match.hasMatch()) {
         s = match.captured(1);
 
-        // qCDebug(LOG_KTE) << "normal variable line kate: matched: " << s;
+        // sonicDebug() << "normal variable line kate: matched: " << s;
     } else if ((match = kvLineWildcard.match(t)).hasMatch()) { // regex given
         const QStringList wildcards(match.captured(1).split(QLatin1Char(';'), Qt::SkipEmptyParts));
         const QString nameOfFile = url().fileName();
@@ -5341,7 +5341,7 @@ void KTextEditor::DocumentPrivate::readVariableLine(const QString &t, KTextEdito
 
         s = match.captured(2);
 
-        // qCDebug(LOG_KTE) << "guarded variable line kate-wildcard: matched: " << s;
+        // sonicDebug() << "guarded variable line kate-wildcard: matched: " << s;
     } else if ((match = kvLineMime.match(t)).hasMatch()) { // mime-type given
         const QStringList types(match.captured(1).split(QLatin1Char(';'), Qt::SkipEmptyParts));
 
@@ -5352,7 +5352,7 @@ void KTextEditor::DocumentPrivate::readVariableLine(const QString &t, KTextEdito
 
         s = match.captured(2);
 
-        // qCDebug(LOG_KTE) << "guarded variable line kate-mimetype: matched: " << s;
+        // sonicDebug() << "guarded variable line kate-mimetype: matched: " << s;
     } else { // nothing found
         return;
     }
@@ -5416,13 +5416,13 @@ void KTextEditor::DocumentPrivate::readVariableLine(const QString &t, KTextEdito
                 m_config->setReplaceTabsDyn(state);
                 replaceTabsSet = true; // for backward compatibility; see below
             } else if (var == QLatin1String("remove-trailing-space") && checkBoolValue(val, &state)) {
-                qCWarning(LOG_KTE) << i18n(
+                sonicWarning() << i18n(
                     "Using deprecated modeline 'remove-trailing-space'. "
                     "Please replace with 'remove-trailing-spaces modified;', see "
                     "https://docs.kde.org/?application=katepart&branch=stable5&path=config-variables.html#variable-remove-trailing-spaces");
                 m_config->setRemoveSpaces(state ? 1 : 0);
             } else if (var == QLatin1String("replace-trailing-space-save") && checkBoolValue(val, &state)) {
-                qCWarning(LOG_KTE) << i18n(
+                sonicWarning() << i18n(
                     "Using deprecated modeline 'replace-trailing-space-save'. "
                     "Please replace with 'remove-trailing-spaces all;', see "
                     "https://docs.kde.org/?application=katepart&branch=stable5&path=config-variables.html#variable-remove-trailing-spaces");
@@ -6347,21 +6347,21 @@ void KTextEditor::DocumentPrivate::setDictionary(const QString &newDictionary, K
     QList<DictionaryRange> newRanges;
     // all ranges is 'm_dictionaryRanges' are assumed to be mutually disjoint
     for (auto i = m_dictionaryRanges.begin(); i != m_dictionaryRanges.end();) {
-        qCDebug(LOG_KTE) << "new iteration" << newDictionaryRange;
+        sonicDebug() << "new iteration" << newDictionaryRange;
         if (newDictionaryRange.isEmpty()) {
             break;
         }
         QString dictionarySet = i->dictionary;
         KTextEditor::MovingRange *dictionaryRange = i->range;
-        qCDebug(LOG_KTE) << *dictionaryRange << dictionarySet;
+        sonicDebug() << *dictionaryRange << dictionarySet;
         if (dictionaryRange->contains(newDictionaryRange) && newDictionary == dictionarySet) {
-            qCDebug(LOG_KTE) << "dictionaryRange contains newDictionaryRange";
+            sonicDebug() << "dictionaryRange contains newDictionaryRange";
             return;
         }
         if (newDictionaryRange.contains(*dictionaryRange)) {
             delete dictionaryRange;
             i = m_dictionaryRanges.erase(i);
-            qCDebug(LOG_KTE) << "newDictionaryRange contains dictionaryRange";
+            sonicDebug() << "newDictionaryRange contains dictionaryRange";
             continue;
         }
 
@@ -6373,7 +6373,7 @@ void KTextEditor::DocumentPrivate::setDictionary(const QString &newDictionary, K
                 Q_ASSERT(remainingRanges.size() == 1);
                 newDictionaryRange = remainingRanges.first();
                 ++i;
-                qCDebug(LOG_KTE) << "dictionarySet == newDictionary";
+                sonicDebug() << "dictionarySet == newDictionary";
                 continue;
             }
             QList<KTextEditor::Range> remainingRanges = KateSpellCheckManager::rangeDifference(*dictionaryRange, intersection);
@@ -6474,7 +6474,7 @@ void KTextEditor::DocumentPrivate::rangeEmpty(KTextEditor::MovingRange *movingRa
 
 void KTextEditor::DocumentPrivate::deleteDictionaryRange(KTextEditor::MovingRange *movingRange)
 {
-    qCDebug(LOG_KTE) << "deleting" << movingRange;
+    sonicDebug() << "deleting" << movingRange;
 
     auto finder = [=](const DictionaryRange &item) -> bool {
         return item.range == movingRange;
@@ -6577,7 +6577,7 @@ bool KTextEditor::DocumentPrivate::postMessage(KTextEditor::Message *message)
 
     // make sure the desired view belongs to this document
     if (message->view() && message->view()->document() != this) {
-        qCWarning(LOG_KTE) << "trying to post a message to a view of another document:" << message->text();
+        sonicWarning() << "trying to post a message to a view of another document:" << message->text();
         return false;
     }
 

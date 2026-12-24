@@ -9,8 +9,8 @@
 #include <ktexteditor/view.h>
 
 #include "katedocument.h"
-#include "katepartdebug.h"
 #include "kateview.h"
+#include <Sonic/Logging/Log>
 
 #include <QBitArray>
 
@@ -468,7 +468,7 @@ void KateUndoManager::updateModified()
 
     // This will print out the pattern information
 
-    qCDebug(LOG_KTE) << "Pattern:" << static_cast<unsigned int>(currentPattern);
+    sonicDebug() << "Pattern:" << static_cast<unsigned int>(currentPattern);
 
     for (uint patternIndex = 0; patternIndex < patternCount; ++patternIndex) {
         if (currentPattern == patterns[patternIndex]) {
@@ -477,7 +477,7 @@ void KateUndoManager::updateModified()
             // (dominik) whenever the doc is not modified, succeeding edits
             // should not be merged
             undoSafePoint();
-            qCDebug(LOG_KTE) << "setting modified to false!";
+            sonicDebug() << "setting modified to false!";
             break;
         }
     }

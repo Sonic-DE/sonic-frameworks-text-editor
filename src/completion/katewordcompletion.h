@@ -16,7 +16,6 @@
 #include <QList>
 #include <QObject>
 
-#include "katepartdebug.h"
 #include <ktexteditor_export.h>
 
 class KateWordCompletionModel : public KTextEditor::CodeCompletionModel, public KTextEditor::CodeCompletionModelControllerInterface

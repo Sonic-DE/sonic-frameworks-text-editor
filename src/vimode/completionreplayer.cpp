@@ -7,10 +7,10 @@
 #include "completionreplayer.h"
 #include "completionrecorder.h"
 #include "katedocument.h"
-#include "katepartdebug.h"
 #include "kateview.h"
 #include "lastchangerecorder.h"
 #include "macrorecorder.h"
+#include <Sonic/Logging/Log>
 #include <vimode/inputmodemanager.h>
 
 #include <QKeyEvent>
@@ -118,7 +118,7 @@ Completion CompletionReplayer::nextCompletion()
     Q_ASSERT(m_viInputModeManager->lastChangeRecorder()->isReplaying() || m_viInputModeManager->macroRecorder()->isReplaying());
 
     if (m_nextCompletionIndex.top() >= m_CompletionsToReplay.top().length()) {
-        qCDebug(LOG_KTE) << "Something wrong here: requesting more completions for macro than we actually have.  Returning dummy.";
+        sonicDebug() << "Something wrong here: requesting more completions for macro than we actually have.  Returning dummy.";
         return Completion(QString(), false, Completion::PlainText);
     }
 

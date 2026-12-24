@@ -15,7 +15,7 @@
 #include <KColorUtils>
 #include <ktexteditor/codecompletionmodel.h>
 
-#include "katepartdebug.h"
+#include <Sonic/Logging/Log>
 
 using namespace KTextEditor;
 
@@ -107,7 +107,7 @@ QList<QVariant> mergeCustomHighlighting(int leftSize, const QList<QVariant> &lef
                 for (int a = 0; a < 2; a++) {
                     ++testIt;
                     if (testIt == right.constEnd()) {
-                        qCWarning(LOG_KTE) << "Length of input is not multiple of 3";
+                        sonicWarning() << "Length of input is not multiple of 3";
                         break;
                     }
                 }
@@ -119,7 +119,7 @@ QList<QVariant> mergeCustomHighlighting(int leftSize, const QList<QVariant> &lef
             ++it;
             ret << *it;
             if (!(*it).value<QTextFormat>().isValid()) {
-                qCDebug(LOG_KTE) << "Text-format is invalid";
+                sonicDebug() << "Text-format is invalid";
             }
             ++it;
         }
@@ -131,17 +131,17 @@ QList<QVariant> mergeCustomHighlighting(int leftSize, const QList<QVariant> &lef
 QList<QVariant> mergeCustomHighlighting(QStringList strings, QList<QVariantList> highlights, int grapBetweenStrings)
 {
     if (strings.isEmpty()) {
-        qCWarning(LOG_KTE) << "List of strings is empty";
+        sonicWarning() << "List of strings is empty";
         return QList<QVariant>();
     }
 
     if (highlights.isEmpty()) {
-        qCWarning(LOG_KTE) << "List of highlightings is empty";
+        sonicWarning() << "List of highlightings is empty";
         return QList<QVariant>();
     }
 
     if (strings.count() != highlights.count()) {
-        qCWarning(LOG_KTE) << "Length of string-list is " << strings.count() << " while count of highlightings is " << highlights.count() << ", should be same";
+        sonicWarning() << "Length of string-list is " << strings.count() << " while count of highlightings is " << highlights.count() << ", should be same";
         return QList<QVariant>();
     }
 

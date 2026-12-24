@@ -10,15 +10,13 @@
 #undef TRANSLATION_DOMAIN
 
 #include "katescripthelpers.h"
-#include "katepartdebug.h"
+#include <Sonic/Logging/Log>
 
 #include <iostream>
 
 #include <QFile>
 #include <QJSEngine>
 #include <QStandardPaths>
-
-#include <QDebug>
 
 #include <KLocalizedString>
 
@@ -32,7 +30,7 @@ bool readFile(const QString &sourceUrl, QString &sourceCode)
 
     QFile file(sourceUrl);
     if (!file.open(QIODevice::ReadOnly)) {
-        qCDebug(LOG_KTE) << QStringLiteral("Unable to find '%1'").arg(sourceUrl);
+        sonicDebug() << QStringLiteral("Unable to find '%1'").arg(sourceUrl);
         return false;
     } else {
         QTextStream stream(&file);
@@ -93,7 +91,7 @@ void ScriptHelper::require(const QString &name)
     // eval in current script engine
     const QJSValue val = m_engine->evaluate(code, fullName);
     if (val.isError()) {
-        qCWarning(LOG_KTE) << "error evaluating" << fullName << val.toString() << ", at line" << val.property(QStringLiteral("lineNumber")).toInt();
+        sonicWarning() << "error evaluating" << fullName << val.toString() << ", at line" << val.property(QStringLiteral("lineNumber")).toInt();
     }
 
     // set include guard

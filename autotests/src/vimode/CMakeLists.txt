@@ -9,7 +9,7 @@ add_library(vimode_base STATIC
     fakecodecompletiontestmodel.cpp
     emulatedcommandbarsetupandteardown.cpp
 )
-target_link_libraries(vimode_base PRIVATE KF6TextEditor KF6::Codecs Qt6::Test)
+target_link_libraries(vimode_base PRIVATE KF6TextEditor KF6::Codecs Qt6::Test Sonic::Logging)
 
 macro(vimode_unit_test)
     add_executable("vimode_${ARGV0}" ${ARGN})
@@ -22,7 +22,8 @@ macro(vimode_unit_test)
         KF6::Completion
         KF6::ColorScheme
         Qt6::Qml
-        Qt6::Test)
+        Qt6::Test
+        Sonic::Logging)
     ecm_mark_as_test("vimode_${ARGV0}")
     add_test(NAME "vimode_${ARGV0}" COMMAND "vimode_${ARGV0}" ${OFFSCREEN_QPA})
 endmacro()

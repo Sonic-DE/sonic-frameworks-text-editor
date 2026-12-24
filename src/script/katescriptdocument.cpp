@@ -11,10 +11,10 @@
 #include "kateconfig.h"
 #include "katedocument.h"
 #include "katehighlight.h"
-#include "katepartdebug.h"
 #include "katescript.h"
 #include "scriptcursor.h"
 #include "scriptrange.h"
+#include <Sonic/Logging/Log>
 
 #include <QJSEngine>
 #include <ktexteditor/documentcursor.h>
@@ -258,7 +258,7 @@ KTextEditor::Cursor KateScriptDocument::anchorInternal(int line, int column, QCh
         lc = QLatin1Char('[');
         rc = QLatin1Char(']');
     } else {
-        qCDebug(LOG_KTE) << "invalid anchor character:" << character << " allowed are: (){}[]";
+        sonicDebug() << "invalid anchor character:" << character << " allowed are: (){}[]";
         return KTextEditor::Cursor::invalid();
     }
 

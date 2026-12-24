@@ -13,33 +13,21 @@
 #include <ktexteditor/view.h>
 
 #include <QJSEngine>
+#include <QLoggingCategory>
 #include <QStandardPaths>
 #include <QTest>
 
 QTEST_MAIN(ScriptDocumentTest)
 
-QtMessageHandler ScriptDocumentTest::s_msgHandler = nullptr;
-
-void myMessageOutput(QtMsgType type, const QMessageLogContext &context, const QString &msg)
-{
-    switch (type) {
-    case QtDebugMsg:
-        /* do nothing */
-        break;
-    default:
-        ScriptDocumentTest::s_msgHandler(type, context, msg);
-    }
-}
-
 void ScriptDocumentTest::initTestCase()
 {
     QStandardPaths::setTestModeEnabled(true);
-    s_msgHandler = qInstallMessageHandler(myMessageOutput);
+    QLoggingCategory::setFilterRules(QStringLiteral("*.debug=false"));
 }
 
 void ScriptDocumentTest::cleanupTestCase()
 {
-    qInstallMessageHandler(nullptr);
+    QLoggingCategory::setFilterRules(QString());
 }
 
 ScriptDocumentTest::ScriptDocumentTest()

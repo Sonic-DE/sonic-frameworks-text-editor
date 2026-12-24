@@ -46,7 +46,6 @@
 #include <KIO/OpenUrlJob>
 
 #include "kateabstractinputmodefactory.h"
-#include "katepartdebug.h"
 #include <KActionCollection>
 #include <KCharsets>
 #include <KColorCombo>
@@ -56,6 +55,7 @@
 #include <KMessageBox>
 #include <KProcess>
 #include <KSeparator>
+#include <Sonic/Logging/Log>
 
 #include <QCheckBox>
 #include <QClipboard>
@@ -1523,7 +1523,7 @@ void KateModOnHdPrompt::slotDiff()
 
     m_diffFile = new QTemporaryFile(QDir::temp().filePath(QLatin1String("XXXXXX.diff")));
     if (!m_diffFile->open()) {
-        qCWarning(LOG_KTE, "%s Failed to open diff file", Q_FUNC_INFO);
+        sonicWarning() << Q_FUNC_INFO << "Failed to open diff file";
         return;
     }
 

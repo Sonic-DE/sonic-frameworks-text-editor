@@ -7,7 +7,7 @@
 #include "registers.h"
 #include "globalstate.h"
 #include "history.h"
-#include "katepartdebug.h"
+#include <Sonic/Logging/Log>
 
 #include <KConfigGroup>
 
@@ -49,7 +49,7 @@ void Registers::writeConfig(KConfigGroup &config) const
             contents << reg.contents;
             flags << int(reg.opMode);
         } else {
-            qCDebug(LOG_KTE) << "Did not save contents of register " << name << ": contents too long (" << reg.contents.length() << " characters)";
+            sonicDebug() << "Did not save contents of register " << name << ": contents too long (" << reg.contents.length() << " characters)";
         }
     }
 

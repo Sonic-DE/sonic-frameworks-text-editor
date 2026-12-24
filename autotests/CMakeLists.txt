@@ -41,6 +41,7 @@ set (KTEXTEDITOR_TEST_LINK_LIBS KF6TextEditor
   KF6::Codecs
   KF6::Completion
   Qt6::Qml
+  Sonic::Logging
 )
 
 if(ENABLE_PCH)

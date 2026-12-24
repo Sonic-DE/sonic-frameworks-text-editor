@@ -14,8 +14,8 @@
 
 #include "katecmd.h"
 #include "katedocument.h"
-#include "katepartdebug.h"
 #include "kateview.h"
+#include <Sonic/Logging/Log>
 
 KateCommandLineScript::KateCommandLineScript(const QString &url, const KateCommandLineScriptHeader &header)
     : KateScript(url)
@@ -120,7 +120,7 @@ bool KateCommandLineScript::help(KTextEditor::View *view, const QString &cmd, QS
     }
 
     if (result.isUndefined() || !result.isString()) {
-        qCDebug(LOG_KTE) << i18n("No help specified for command '%1' in script %2", cmd, url());
+        sonicDebug() << i18n("No help specified for command '%1' in script %2", cmd, url());
         return false;
     }
     msg = result.toString();

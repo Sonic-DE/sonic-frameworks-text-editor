@@ -21,6 +21,8 @@
 #include <QVBoxLayout>
 #include <inputmodemanager.h>
 
+#include <Sonic/Logging/Log>
+
 using namespace KateVi;
 using namespace KTextEditor;
 
@@ -121,9 +123,9 @@ void BaseTest::init()
 void BaseTest::TestPressKey(const QString &str)
 {
     if (m_firstBatchOfKeypressesForTest) {
-        qDebug() << "\n\n>>> running command " << str << " on text " << kate_document->text();
+        sonicDebug() << "\n\n>>> running command " << str << " on text " << kate_document->text();
     } else {
-        qDebug() << "\n>>> running further keypresses " << str << " on text " << kate_document->text();
+        sonicDebug() << "\n>>> running further keypresses " << str << " on text " << kate_document->text();
     }
     m_firstBatchOfKeypressesForTest = false;
 
@@ -167,7 +169,8 @@ void BaseTest::TestPressKey(const QString &str)
                     }
                 }
                 const QString commandToExecute = str.mid(start_cmd, i - start_cmd).replace(QLatin1String("\\\\"), QLatin1String("\\"));
-                qDebug() << "Executing command directly from ViModeTest:\n" << commandToExecute;
+                sonicDebug() << "Executing command directly from ViModeTest:\n"
+                             << commandToExecute;
                 vi_input_mode->viModeEmulatedCommandBar()->executeCommand(commandToExecute);
                 // We've handled the command; go back round the loop, avoiding sending
                 // the closing \ to vi_input_mode_manager.
@@ -234,7 +237,7 @@ void BaseTest::FinishTest_(int line, const char *file, const char *expected, Exp
         if (!QTest::qExpectFail("", failureReason, QTest::Continue, file, line)) {
             return;
         }
-        qDebug() << "Actual text:\n\t" << kate_document->text() << "\nShould be (for this test to pass):\n\t" << expected;
+        sonicDebug() << "Actual text:\n\t" << kate_document->text() << "\nShould be (for this test to pass):\n\t" << expected;
     }
     if (!QTest::qCompare(kate_document->text(), QString::fromUtf8(expected), "kate_document->text()", "expected_text", file, line)) {
         return;

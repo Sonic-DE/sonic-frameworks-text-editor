@@ -236,8 +236,8 @@ public:
 
     bool hasGroups() const
     {
-        // qCDebug(LOG_KTE) << "m_groupHash.size()"<<m_groupHash.size();
-        // qCDebug(LOG_KTE) << "m_rowTable.count()"<<m_rowTable.count();
+        // sonicDebug() << "m_groupHash.size()"<<m_groupHash.size();
+        // sonicDebug() << "m_rowTable.count()"<<m_rowTable.count();
         return m_hasGroups;
     }
 

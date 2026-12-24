@@ -10,7 +10,6 @@
 #include "katecmds.h"
 #include "katedocument.h"
 #include "kateglobal.h"
-#include "katepartdebug.h"
 #include "katescriptmanager.h"
 #include "kateview.h"
 #include "kateviewhelpers.h"

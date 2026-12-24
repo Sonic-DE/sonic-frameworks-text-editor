@@ -17,6 +17,8 @@
 #include <QToolTip>
 #include <QVBoxLayout>
 
+#include <Sonic/Logging/Log>
+
 static const int s_defaultAutoHideTime = 6 * 1000;
 
 KateMessageWidget::KateMessageWidget(QWidget *parent, bool applyFadeEffect)
@@ -172,7 +174,7 @@ void KateMessageWidget::setWordWrap(KTextEditor::Message *message)
     // finally enable word wrap, if there is not enough free horizontal space
     const int freeSpace = (parentWidget()->width() - margin) - m_messageWidget->width();
     if (freeSpace < 0) {
-        //     qCDebug(LOG_KTE) << "force word wrap to avoid breaking the layout" << freeSpace;
+        //     sonicDebug() << "force word wrap to avoid breaking the layout" << freeSpace;
         m_messageWidget->setWordWrap(true);
     }
 }

@@ -10,9 +10,9 @@
 #include "kateargumenthintmodel.h"
 #include "katecompletiontree.h"
 #include "katecompletionwidget.h"
-#include "katepartdebug.h"
 #include "katerenderer.h"
 #include "kateview.h"
+#include <Sonic/Logging/Log>
 #include <ktexteditor/codecompletionmodelcontrollerinterface.h>
 
 #include <KFuzzyMatcher>
@@ -107,7 +107,7 @@ void HierarchicalModelHandler::takeRole(const QModelIndex &index)
             addValue(role, value);
         }
     } else {
-        qCDebug(LOG_KTE) << "Did not return valid GroupRole in hierarchical completion-model";
+        sonicDebug() << "Did not return valid GroupRole in hierarchical completion-model";
     }
 }
 
@@ -417,20 +417,20 @@ QModelIndex KateCompletionModel::index(int row, int column, const QModelIndex &p
         }
 
         if (row >= (int)g->filtered.size()) {
-            // qCWarning(LOG_KTE) << "Invalid index requested: row " << row << " beyond individual range in group " << g;
+            // sonicWarning() << "Invalid index requested: row " << row << " beyond individual range in group " << g;
             return QModelIndex();
         }
 
-        // qCDebug(LOG_KTE) << "Returning index for child " << row << " of group " << g;
+        // sonicDebug() << "Returning index for child " << row << " of group " << g;
         return createIndex(row, column, g);
     }
 
     if (size_t(row) >= m_rowTable.size()) {
-        // qCWarning(LOG_KTE) << "Invalid index requested: row " << row << " beyond group range.";
+        // sonicWarning() << "Invalid index requested: row " << row << " beyond group range.";
         return QModelIndex();
     }
 
-    // qCDebug(LOG_KTE) << "Returning index for group " << m_rowTable[row];
+    // sonicDebug() << "Returning index for group " << m_rowTable[row];
     return createIndex(row, column, quintptr(0));
 }
 
@@ -686,7 +686,7 @@ KateCompletionModel::Group *KateCompletionModel::fetchGroup(int attribute, bool 
     }
 
     int groupingAttribute = groupingAttributes(attribute);
-    // qCDebug(LOG_KTE) << attribute << " " << groupingAttribute;
+    // sonicDebug() << attribute << " " << groupingAttribute;
 
     if (m_groupHash.contains(groupingAttribute)) {
         return m_groupHash.value(groupingAttribute);
@@ -767,7 +767,7 @@ QModelIndex KateCompletionModel::parent(const QModelIndex &index) const
 
         auto it = std::find(m_rowTable.begin(), m_rowTable.end(), g);
         if (it == m_rowTable.end()) {
-            qCWarning(LOG_KTE) << "Couldn't find parent for index" << index;
+            sonicWarning() << "Couldn't find parent for index" << index;
             return QModelIndex();
         }
         int row = std::distance(m_rowTable.begin(), it);
@@ -781,10 +781,10 @@ int KateCompletionModel::rowCount(const QModelIndex &parent) const
 {
     if (!parent.isValid()) {
         if (hasGroups()) {
-            // qCDebug(LOG_KTE) << "Returning row count for toplevel " << m_rowTable.count();
+            // sonicDebug() << "Returning row count for toplevel " << m_rowTable.count();
             return static_cast<int>(m_rowTable.size());
         } else {
-            // qCDebug(LOG_KTE) << "Returning ungrouped row count for toplevel " << m_ungrouped->filtered.count();
+            // sonicDebug() << "Returning ungrouped row count for toplevel " << m_ungrouped->filtered.count();
             return static_cast<int>(m_ungrouped->filtered.size());
         }
     }
@@ -801,7 +801,7 @@ int KateCompletionModel::rowCount(const QModelIndex &parent) const
         return 0;
     }
 
-    // qCDebug(LOG_KTE) << "Returning row count for group " << g << " as " << g->filtered.count();
+    // sonicDebug() << "Returning row count for group " << g << " as " << g->filtered.count();
     return static_cast<int>(g->filtered.size());
 }
 
@@ -813,7 +813,7 @@ QModelIndex KateCompletionModel::mapToSource(const QModelIndex &proxyIndex) cons
 
     if (Group *g = groupOfParent(proxyIndex)) {
         if (std::find(m_rowTable.begin(), m_rowTable.end(), g) == m_rowTable.end()) {
-            qWarning() << Q_FUNC_INFO << "Stale proxy index for which there is no group";
+            sonicWarning() << Q_FUNC_INFO << "Stale proxy index for which there is no group";
             return {};
         }
 
@@ -821,7 +821,7 @@ QModelIndex KateCompletionModel::mapToSource(const QModelIndex &proxyIndex) cons
             ModelRow source = g->filtered[proxyIndex.row()].sourceRow();
             return source.index.sibling(source.index.row(), proxyIndex.column());
         } else {
-            qCDebug(LOG_KTE) << "Invalid proxy-index";
+            sonicDebug() << "Invalid proxy-index";
         }
     }
 
@@ -1016,7 +1016,7 @@ void KateCompletionModel::hideOrShowGroup(Group *g, bool notifyModel)
                 }
                 m_emptyGroups.push_back(g);
             } else {
-                qCWarning(LOG_KTE) << "Group " << g << " not found in row table!!";
+                sonicWarning() << "Group " << g << " not found in row table!!";
             }
         }
 
@@ -1073,11 +1073,11 @@ void KateCompletionModel::slotModelReset()
 void KateCompletionModel::debugStats()
 {
     if (!hasGroups()) {
-        qCDebug(LOG_KTE) << "Model groupless, " << m_ungrouped->filtered.size() << " items.";
+        sonicDebug() << "Model groupless, " << m_ungrouped->filtered.size() << " items.";
     } else {
-        qCDebug(LOG_KTE) << "Model grouped (" << m_rowTable.size() << " groups):";
+        sonicDebug() << "Model grouped (" << m_rowTable.size() << " groups):";
         for (Group *g : m_rowTable) {
-            qCDebug(LOG_KTE) << "Group" << g << "count" << g->filtered.size();
+            sonicDebug() << "Group" << g << "count" << g->filtered.size();
         }
     }
 }
@@ -1104,7 +1104,7 @@ int KateCompletionModel::translateColumn(int sourceColumn) const
       columnMerge += "] ";
     }
 
-    qCDebug(LOG_KTE) << k_funcinfo << columnMerge;*/
+    sonicDebug() << k_funcinfo << columnMerge;*/
 
     int c = 0;
     for (const auto &list : m_columnMerges) {
@@ -1123,7 +1123,7 @@ int KateCompletionModel::groupingAttributes(int attribute) const
     int ret = 0;
 
     if (countBits(attribute & ScopeTypeMask) > 1) {
-        qCWarning(LOG_KTE) << "Invalid completion model metadata: more than one scope type modifier provided.";
+        sonicWarning() << "Invalid completion model metadata: more than one scope type modifier provided.";
     }
     if (attribute & KTextEditor::CodeCompletionModel::GlobalScope) {
         ret |= KTextEditor::CodeCompletionModel::GlobalScope;
@@ -1134,7 +1134,7 @@ int KateCompletionModel::groupingAttributes(int attribute) const
     }
 
     if (countBits(attribute & AccessTypeMask) > 1) {
-        qCWarning(LOG_KTE) << "Invalid completion model metadata: more than one access type modifier provided.";
+        sonicWarning() << "Invalid completion model metadata: more than one access type modifier provided.";
     }
     if (attribute & KTextEditor::CodeCompletionModel::Public) {
         ret |= KTextEditor::CodeCompletionModel::Public;
@@ -1179,7 +1179,7 @@ bool KateCompletionModel::Item::lessThan(KateCompletionModel *model, const Item 
 {
     int ret = 0;
 
-    // qCDebug(LOG_KTE) << c1 << " c/w " << c2 << " -> " << (model->isSortingReverse() ? ret > 0 : ret < 0) << " (" << ret << ")";
+    // sonicDebug() << c1 << " c/w " << c2 << " -> " << (model->isSortingReverse() ? ret > 0 : ret < 0) << " (" << ret << ")";
 
     if (m_unimportant && !rhs.m_unimportant) {
         return false;

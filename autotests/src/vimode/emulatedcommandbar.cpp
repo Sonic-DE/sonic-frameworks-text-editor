@@ -35,6 +35,10 @@
 #include <KActionCollection>
 #include <KColorScheme>
 
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.frameworks.texteditor.tests.vimode.emulatedcommandbar")
+
 QTEST_MAIN(EmulatedCommandBarTest)
 
 using namespace KTextEditor;
@@ -1570,7 +1574,7 @@ void EmulatedCommandBarTest::EmulatedCommandBarTests()
 
     {
         // The timeout should not cause kate_view to regain focus if we have manually taken it away.
-        qDebug() << " NOTE: this test is weirdly fragile, so if it starts failing, comment it out and e-mail me:  it may well be more trouble that it's worth.";
+        sonicDebug() << " NOTE: this test is weirdly fragile, so if it starts failing, comment it out and e-mail me:  it may well be more trouble that it's worth.";
         BeginTest(QLatin1String(""));
         TestPressKey(QStringLiteral(":commandthatdoesnotexist\\enter"));
         // Wait for any focus changes to take effect.
@@ -3170,7 +3174,7 @@ void EmulatedCommandBarTest::EmulatedCommandBarTests()
     if (QKeySequence::keyBindings(QKeySequence::Undo).contains(QKeySequence(QStringLiteral("Ctrl+Z")))) {
         DoTest("foo bar", "/bar\\ctrl-z\\enterrX", "Xoo bar");
     } else {
-        qWarning() << "Skipped test: Ctrl+Z is not Undo on this platform";
+        sonicWarning() << "Skipped test: Ctrl+Z is not Undo on this platform";
     }
 #endif
 
@@ -3187,12 +3191,12 @@ QCompleter *EmulatedCommandBarTest::emulatedCommandBarCompleter()
 void EmulatedCommandBarTest::verifyCommandBarCompletionVisible()
 {
     if (!emulatedCommandBarCompleter()->popup()->isVisible()) {
-        qDebug() << "Emulated command bar completer not visible.";
+        sonicDebug() << "Emulated command bar completer not visible.";
         QStringListModel *completionModel = qobject_cast<QStringListModel *>(emulatedCommandBarCompleter()->model());
         Q_ASSERT(completionModel);
         const QStringList allAvailableCompletions = completionModel->stringList();
-        qDebug() << " Completion list: " << allAvailableCompletions;
-        qDebug() << " Completion prefix: " << emulatedCommandBarCompleter()->completionPrefix();
+        sonicDebug() << " Completion list: " << allAvailableCompletions;
+        sonicDebug() << " Completion prefix: " << emulatedCommandBarCompleter()->completionPrefix();
         bool candidateCompletionFound = false;
         for (const QString &availableCompletion : allAvailableCompletions) {
             if (availableCompletion.startsWith(emulatedCommandBarCompleter()->completionPrefix())) {
@@ -3201,10 +3205,10 @@ void EmulatedCommandBarTest::verifyCommandBarCompletionVisible()
             }
         }
         if (candidateCompletionFound) {
-            qDebug() << " The current completion prefix is a prefix of one of the available completions, so either complete() was not called, or the popup was "
-                        "manually hidden since then";
+            sonicDebug() << " The current completion prefix is a prefix of one of the available completions, so either complete() was not called, or the popup was "
+                            "manually hidden since then";
         } else {
-            qDebug() << " The current completion prefix is not a prefix of one of the available completions; this may or may not be why it is not visible";
+            sonicDebug() << " The current completion prefix is not a prefix of one of the available completions; this may or may not be why it is not visible";
         }
     }
     QVERIFY(emulatedCommandBarCompleter()->popup()->isVisible());
@@ -3218,7 +3222,8 @@ void EmulatedCommandBarTest::verifyCommandBarCompletionsMatches(const QStringLis
         actualCompletionList << emulatedCommandBarCompleter()->currentCompletion();
     }
     if (expectedCompletionList != actualCompletionList) {
-        qDebug() << "Actual completions:\n " << actualCompletionList << "\n\ndo not match expected:\n" << expectedCompletionList;
+        sonicDebug() << "Actual completions:\n " << actualCompletionList << "\n\ndo not match expected:\n"
+                     << expectedCompletionList;
     }
 
     QCOMPARE(actualCompletionList, expectedCompletionList);
@@ -3235,7 +3240,7 @@ void EmulatedCommandBarTest::verifyCommandBarCompletionContains(const QStringLis
 
     for (const QString &expectedCompletion : expectedCompletionList) {
         if (!actualCompletionList.contains(expectedCompletion)) {
-            qDebug() << "Whoops: " << actualCompletionList << " does not contain " << expectedCompletion;
+            sonicDebug() << "Whoops: " << actualCompletionList << " does not contain " << expectedCompletion;
         }
         QVERIFY(actualCompletionList.contains(expectedCompletion));
     }

@@ -24,6 +24,8 @@
 #include <QTime>
 #include <QUuid>
 
+#include <Sonic/Logging/Log>
+
 /**
  * Find closing bracket for @p str starting a position @p pos.
  */
@@ -403,7 +405,7 @@ void KateVariableExpansionManager::showDialog(const QList<QWidget *> &widgets, c
                 vars.push_back(var);
             }
             // else: Not found, silently ignore for now
-            //       Maybe raise a qCWarning(LOG_KTE)?
+            //       Maybe raise a sonicWarning()?
         }
     } else {
         vars = variables();

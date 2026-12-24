@@ -16,6 +16,8 @@
 
 #include <QRegularExpression>
 
+#include <Sonic/Logging/Log>
+
 using namespace KTextEditor;
 
 class CustomRangeModel : public CodeCompletionTestModel, public CodeCompletionModelControllerInterface
@@ -32,10 +34,10 @@ public:
         Range range = CodeCompletionModelControllerInterface::completionRange(view, position);
         if (range.start().column() > 0) {
             KTextEditor::Range preRange(Cursor(range.start().line(), range.start().column() - 1), Cursor(range.start().line(), range.start().column()));
-            qDebug() << preRange << view->document()->text(preRange);
+            sonicDebug() << preRange << view->document()->text(preRange);
             if (view->document()->text(preRange) == QLatin1String("$")) {
                 range.expandToRange(preRange);
-                qDebug() << "using custom completion range" << range;
+                sonicDebug() << "using custom completion range" << range;
             }
         }
         return range;

@@ -10,12 +10,12 @@
 #include "katebuffer.h"
 #include "kateconfig.h"
 #include "katedocument.h"
-#include "katepartdebug.h"
 #include "kateswapdiffcreator.h"
 #include "kateswapfile.h"
 #include "katetextbuffer.h"
 #include "kateundomanager.h"
 #include "ktexteditor/message.h"
+#include <Sonic/Logging/Log>
 #include <ktexteditor/view.h>
 
 #include <KLocalizedString>
@@ -135,16 +135,16 @@ bool SwapFile::isValidSwapFile(QDataStream &stream, bool checkDigest) const
     stream >> header;
 
     if (header != swapFileVersionString) {
-        qCWarning(LOG_KTE) << "Can't open swap file, wrong version";
+        sonicWarning() << "Can't open swap file, wrong version";
         return false;
     }
 
     // read checksum
     QByteArray checksum;
     stream >> checksum;
-    // qCDebug(LOG_KTE) << "DIGEST:" << checksum << m_document->checksum();
+    // sonicDebug() << "DIGEST:" << checksum << m_document->checksum();
     if (checkDigest && checksum != m_document->checksum()) {
-        qCWarning(LOG_KTE) << "Can't recover from swap file, checksum of document has changed";
+        sonicWarning() << "Can't recover from swap file, checksum of document has changed";
         return false;
     }
 
@@ -159,12 +159,12 @@ void SwapFile::fileLoaded(const QString &)
     }
 
     if (!m_swapfile.exists()) {
-        // qCDebug(LOG_KTE) << "No swap file";
+        // sonicDebug() << "No swap file";
         return;
     }
 
     if (!QFileInfo(m_swapfile).isReadable()) {
-        qCWarning(LOG_KTE) << "Can't open swap file (missing permissions)";
+        sonicWarning() << "Can't open swap file (missing permissions)";
         return;
     }
 
@@ -178,7 +178,7 @@ void SwapFile::fileLoaded(const QString &)
         }
         peekFile.close();
     } else {
-        qCWarning(LOG_KTE) << "Can't open swap file:" << fileName();
+        sonicWarning() << "Can't open swap file:" << fileName();
         return;
     }
 
@@ -204,14 +204,14 @@ void SwapFile::recover()
     // text even though the recover bar was visible. In this case, a replay of
     // the swap file across wrong document content would happen -> certainly wrong
     if (m_swapfile.isOpen()) {
-        qCWarning(LOG_KTE) << "Attempt to recover an already modified document. Aborting";
+        sonicWarning() << "Attempt to recover an already modified document. Aborting";
         removeSwapFile();
         return;
     }
 
     // if the file doesn't exist, abort (user might have deleted it, or use two editor instances)
     if (!m_swapfile.open(QIODevice::ReadOnly)) {
-        qCWarning(LOG_KTE) << "Can't open swap file";
+        sonicWarning() << "Can't open swap file";
         return;
     }
 
@@ -377,7 +377,7 @@ bool SwapFile::recover(QDataStream &stream, bool checkDigest)
             break;
         }
         default: {
-            qCWarning(LOG_KTE) << "Unknown type:" << type;
+            sonicWarning() << "Unknown type:" << type;
         }
         }
     }
@@ -390,7 +390,7 @@ bool SwapFile::recover(QDataStream &stream, bool checkDigest)
 
     // warn the user if the swap file is not complete
     if (brokenSwapFile) {
-        qCWarning(LOG_KTE) << "Some data might be lost";
+        sonicWarning() << "Some data might be lost";
     } else {
         // set sane final cursor, if possible
         KTextEditor::View *view = m_document->activeView();
@@ -442,7 +442,7 @@ void SwapFile::startEditing()
             // write checksum
             m_stream << m_document->checksum();
         } else {
-            qCWarning(LOG_KTE, "Failed to open swap file for writing");
+            sonicWarning() << "Failed to open swap file for writing";
             return;
         }
     } else if (m_stream.device() == nullptr) {
@@ -450,7 +450,7 @@ void SwapFile::startEditing()
             m_swapfile.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
             m_stream.setDevice(&m_swapfile);
         } else {
-            qCWarning(LOG_KTE, "Failed to open swap file for append");
+            sonicWarning() << "Failed to open swap file for append";
             return;
         }
     }

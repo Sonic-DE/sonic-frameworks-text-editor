@@ -11,8 +11,8 @@
 #include "katedocument.h"
 
 // this is unfortunate, but needed for performance
-#include "katepartdebug.h"
 #include "kateview.h"
+#include <Sonic/Logging/Log>
 
 #ifndef Q_OS_WIN
 #include <cerrno>
@@ -40,11 +40,11 @@
 #endif
 
 #if 0
-#define BUFFER_DEBUG qCDebug(LOG_KTE)
+#define BUFFER_DEBUG sonicDebug()
 #else
-#define BUFFER_DEBUG                                                                                                                                           \
-    if (0)                                                                                                                                                     \
-    qCDebug(LOG_KTE)
+#define BUFFER_DEBUG \
+    if (0)           \
+    sonicDebug()
 #endif
 
 namespace Kate
@@ -510,7 +510,7 @@ int TextBuffer::blockForLine(int line) const
 {
     // only allow valid lines
     if ((line < 0) || (line >= lines())) {
-        qFatal("out of range line requested in text buffer (%d out of [0, %d])", line, lines());
+        sonicFatal().nospace() << "out of range line requested in text buffer (" << line << " out of [0, " << lines() << "])";
     }
 
     auto b = line / BufferBlockSize;
@@ -538,7 +538,7 @@ int TextBuffer::blockForLine(int line) const
         }
     }
 
-    qFatal("line requested in text buffer (%d out of [0, %d[), no block found", line, lines());
+    sonicFatal().nospace() << "line requested in text buffer (" << line << " out of [0, " << lines() << "[), no block found";
     return -1;
 }
 
@@ -558,7 +558,7 @@ void TextBuffer::balanceBlock(int index)
 {
     auto check = qScopeGuard([this] {
         if (!(m_blocks.size() == m_startLines.size() && m_blocks.size() == m_blockSizes.size())) {
-            qFatal("blocks/startlines/blocksizes are not equal in size!");
+            sonicFatal() << "blocks/startlines/blocksizes are not equal in size!";
         }
     });
 

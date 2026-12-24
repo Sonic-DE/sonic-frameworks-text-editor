@@ -21,7 +21,7 @@
 #include "kateargumenthinttree.h"
 #include "katecompletionmodel.h"
 #include "katecompletiontree.h"
-#include "katepartdebug.h"
+#include <Sonic/Logging/Log>
 
 #include <QAbstractScrollArea>
 #include <QApplication>
@@ -197,20 +197,20 @@ void KateCompletionWidget::focusOutEvent(QFocusEvent *)
 
 void KateCompletionWidget::modelContentChanged()
 {
-    ////qCDebug(LOG_KTE)<<">>>>>>>>>>>>>>>>";
+    ////sonicDebug()<<">>>>>>>>>>>>>>>>";
     if (m_completionRanges.empty()) {
-        // qCDebug(LOG_KTE) << "content changed, but no completion active";
+        // sonicDebug() << "content changed, but no completion active";
         abortCompletion();
         return;
     }
 
     if (!view()->hasFocus()) {
-        // qCDebug(LOG_KTE) << "view does not have focus";
+        // sonicDebug() << "view does not have focus";
         return;
     }
 
     if (!m_waitingForReset.isEmpty()) {
-        // qCDebug(LOG_KTE) << "waiting for" << m_waitingForReset.size() << "completion-models to reset";
+        // sonicDebug() << "waiting for" << m_waitingForReset.size() << "completion-models to reset";
         return;
     }
 
@@ -331,7 +331,7 @@ void KateCompletionWidget::startCompletion(KTextEditor::Range word,
                                            const QList<KTextEditor::CodeCompletionModel *> &modelsToStart,
                                            KTextEditor::CodeCompletionModel::InvocationType invocationType)
 {
-    ////qCDebug(LOG_KTE)<<"============";
+    ////sonicDebug()<<"============";
 
     m_isSuspended = false;
     m_needShow = true;
@@ -366,12 +366,12 @@ void KateCompletionWidget::startCompletion(KTextEditor::Range word,
         KTextEditor::Range range;
         if (word.isValid()) {
             range = word;
-            // qCDebug(LOG_KTE)<<"word is used";
+            // sonicDebug()<<"word is used";
         } else {
             range = _completionRange(model, view(), view()->cursorPosition());
-            // qCDebug(LOG_KTE)<<"completionRange has been called, cursor pos is"<<view()->cursorPosition();
+            // sonicDebug()<<"completionRange has been called, cursor pos is"<<view()->cursorPosition();
         }
-        // qCDebug(LOG_KTE)<<"range is"<<range;
+        // sonicDebug()<<"range is"<<range;
         if (!range.isValid()) {
             m_completionRanges.erase(model);
             models.removeAll(model);
@@ -387,7 +387,7 @@ void KateCompletionWidget::startCompletion(KTextEditor::Range word,
 
         connect(model, &KTextEditor::CodeCompletionModel::waitForReset, this, &KateCompletionWidget::waitForModelReset);
 
-        // qCDebug(LOG_KTE)<<"Before completion invoke: range:"<<range;
+        // sonicDebug()<<"Before completion invoke: range:"<<range;
         model->completionInvoked(view(), range, invocationType);
 
         disconnect(model, &KTextEditor::CodeCompletionModel::waitForReset, this, &KateCompletionWidget::waitForModelReset);
@@ -406,7 +406,7 @@ void KateCompletionWidget::startCompletion(KTextEditor::Range word,
         }
 
         if (!m_completionRanges[model].range->toRange().isValid()) {
-            qCWarning(LOG_KTE) << "Could not construct valid smart-range from" << range << "instead got" << *m_completionRanges[model].range;
+            sonicWarning() << "Could not construct valid smart-range from" << range << "instead got" << *m_completionRanges[model].range;
             abortCompletion();
             return;
         }
@@ -451,7 +451,7 @@ void KateCompletionWidget::waitForModelReset()
 {
     KTextEditor::CodeCompletionModel *senderModel = qobject_cast<KTextEditor::CodeCompletionModel *>(sender());
     if (!senderModel) {
-        qCWarning(LOG_KTE) << "waitForReset signal from bad model";
+        sonicWarning() << "waitForReset signal from bad model";
         return;
     }
     m_waitingForReset.insert(senderModel);
@@ -459,9 +459,9 @@ void KateCompletionWidget::waitForModelReset()
 
 void KateCompletionWidget::updateAndShow()
 {
-    // qCDebug(LOG_KTE)<<"*******************************************";
+    // sonicDebug()<<"*******************************************";
     if (!view()->hasFocus()) {
-        qCDebug(LOG_KTE) << "view does not have focus";
+        sonicDebug() << "view does not have focus";
         return;
     }
 
@@ -680,7 +680,7 @@ void KateCompletionWidget::updateHeight()
 
 void KateCompletionWidget::cursorPositionChanged()
 {
-    ////qCDebug(LOG_KTE);
+    ////sonicDebug();
     if (m_completionRanges.empty()) {
         return;
     }
@@ -704,7 +704,7 @@ void KateCompletionWidget::cursorPositionChanged()
             continue;
         }
 
-        // qCDebug(LOG_KTE)<<"range before _updateRange:"<< *range;
+        // sonicDebug()<<"range before _updateRange:"<< *range;
 
         // this might invalidate the range, therefore re-check afterwards
         KTextEditor::Range rangeTE = m_completionRanges[model].range->toRange();
@@ -716,21 +716,21 @@ void KateCompletionWidget::cursorPositionChanged()
         // update value
         m_completionRanges[model].range->setRange(newRange);
 
-        // qCDebug(LOG_KTE)<<"range after _updateRange:"<< *range;
+        // sonicDebug()<<"range after _updateRange:"<< *range;
         QString currentCompletion = _filterString(model, view(), *m_completionRanges[model].range, view()->cursorPosition());
         if (!m_completionRanges.contains(model)) {
             continue;
         }
 
-        // qCDebug(LOG_KTE)<<"after _filterString, currentCompletion="<< currentCompletion;
+        // sonicDebug()<<"after _filterString, currentCompletion="<< currentCompletion;
         bool abort = _shouldAbortCompletion(model, view(), *m_completionRanges[model].range, currentCompletion);
         if (!m_completionRanges.contains(model)) {
             continue;
         }
 
-        // qCDebug(LOG_KTE)<<"after _shouldAbortCompletion:abort="<<abort;
+        // sonicDebug()<<"after _shouldAbortCompletion:abort="<<abort;
         if (view()->cursorPosition() < m_completionRanges[model].leftBoundary) {
-            // qCDebug(LOG_KTE) << "aborting because of boundary:
+            // sonicDebug() << "aborting because of boundary:
             // cursor:"<<view()->cursorPosition()<<"completion_Range_left_boundary:"<<m_completionRanges[*it].leftBoundary;
             abort = true;
         }
@@ -763,12 +763,12 @@ void KateCompletionWidget::cursorPositionChanged()
         QModelIndex idx = m_presentationModel->mapFromSource(oldCurrentSourceIndex);
         // We only want to reselect this if it is still the first item
         if (idx.isValid() && idx.row() == 0) {
-            // qCDebug(LOG_KTE) << "setting" << idx;
+            // sonicDebug() << "setting" << idx;
             m_entryList->setCurrentIndex(idx.sibling(idx.row(), 0));
             //       m_entryList->nextCompletion();
             //       m_entryList->previousCompletion();
         } else {
-            // qCDebug(LOG_KTE) << "failed to map from source";
+            // sonicDebug() << "failed to map from source";
         }
     }
 
@@ -782,7 +782,7 @@ bool KateCompletionWidget::isCompletionActive() const
 
 void KateCompletionWidget::abortCompletion()
 {
-    // qCDebug(LOG_KTE) ;
+    // sonicDebug() ;
 
     m_isSuspended = false;
 
@@ -841,7 +841,7 @@ bool KateCompletionWidget::navigateAccept()
 
 bool KateCompletionWidget::execute()
 {
-    // qCDebug(LOG_KTE) ;
+    // sonicDebug() ;
 
     if (!isCompletionActive()) {
         return false;
@@ -872,7 +872,7 @@ bool KateCompletionWidget::execute()
     }
 
     if (!toExecute.isValid()) {
-        qCWarning(LOG_KTE) << "Could not map index" << m_entryList->selectionModel()->currentIndex() << "to source index.";
+        sonicWarning() << "Could not map index" << m_entryList->selectionModel()->currentIndex() << "to source index.";
         abortCompletion();
         return false;
     }
@@ -956,7 +956,7 @@ bool KateCompletionWidget::execute()
     if (newPos > *oldPos) {
         m_automaticInvocationAt = newPos;
         m_automaticInvocationLine = view()->doc()->text(KTextEditor::Range(*oldPos, newPos));
-        // qCDebug(LOG_KTE) << "executed, starting automatic invocation with line" << m_automaticInvocationLine;
+        // sonicDebug() << "executed, starting automatic invocation with line" << m_automaticInvocationLine;
         m_lastInsertionByUser = false;
         m_automaticInvocationTimer->start();
     }
@@ -1235,7 +1235,7 @@ void KateCompletionWidget::completionModelReset()
 {
     KTextEditor::CodeCompletionModel *model = qobject_cast<KTextEditor::CodeCompletionModel *>(sender());
     if (!model) {
-        qCWarning(LOG_KTE) << "bad sender";
+        sonicWarning() << "bad sender";
         return;
     }
 
@@ -1247,7 +1247,7 @@ void KateCompletionWidget::completionModelReset()
 
     if (m_waitingForReset.isEmpty()) {
         if (!isCompletionActive()) {
-            // qCDebug(LOG_KTE) << "all completion-models we waited for are ready. Last one: " << model->objectName();
+            // sonicDebug() << "all completion-models we waited for are ready. Last one: " << model->objectName();
             // Eventually show the completion-list if this was the last model we were waiting for
             // Use a queued connection once again to make sure that KateCompletionModel is notified before we are
             QMetaObject::invokeMethod(this, "modelContentChanged", Qt::QueuedConnection);
@@ -1379,8 +1379,8 @@ void KateCompletionWidget::removeText(KTextEditor::Document *, KTextEditor::Rang
 
 void KateCompletionWidget::automaticInvocation()
 {
-    // qCDebug(LOG_KTE)<<"m_automaticInvocationAt:"<<m_automaticInvocationAt;
-    // qCDebug(LOG_KTE)<<view()->cursorPosition();
+    // sonicDebug()<<"m_automaticInvocationAt:"<<m_automaticInvocationAt;
+    // sonicDebug()<<view()->cursorPosition();
     if (m_automaticInvocationAt != view()->cursorPosition()) {
         return;
     }
@@ -1388,20 +1388,20 @@ void KateCompletionWidget::automaticInvocation()
     bool start = false;
     QList<KTextEditor::CodeCompletionModel *> models;
 
-    // qCDebug(LOG_KTE)<<"checking models";
+    // sonicDebug()<<"checking models";
     for (KTextEditor::CodeCompletionModel *model : std::as_const(m_sourceModels)) {
-        // qCDebug(LOG_KTE)<<"m_completionRanges contains model?:"<<m_completionRanges.contains(model);
+        // sonicDebug()<<"m_completionRanges contains model?:"<<m_completionRanges.contains(model);
         if (m_completionRanges.contains(model)) {
             continue;
         }
 
         start = _shouldStartCompletion(model, view(), m_automaticInvocationLine, m_lastInsertionByUser, view()->cursorPosition());
-        // qCDebug(LOG_KTE)<<"start="<<start;
+        // sonicDebug()<<"start="<<start;
         if (start) {
             models << model;
         }
     }
-    // qCDebug(LOG_KTE)<<"models found:"<<!models.isEmpty();
+    // sonicDebug()<<"models found:"<<!models.isEmpty();
     if (!models.isEmpty()) {
         // Start automatic code completion
         startCompletion(KTextEditor::CodeCompletionModel::AutomaticInvocation, models);

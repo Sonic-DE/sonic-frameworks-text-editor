@@ -11,7 +11,7 @@
 
 #include <QTextLine>
 
-#include "katepartdebug.h"
+#include <Sonic/Logging/Log>
 
 KateLineLayout::KateLineLayout()
     : m_line(-1)
@@ -139,8 +139,8 @@ int KateLineLayout::widthOfLastLine()
 
 void KateLineLayout::debugOutput() const
 {
-    qCDebug(LOG_KTE) << "KateLineLayout: " << this << " valid " << isValid() << " line " << line() << " width " << width() << " viewLineCount "
-                     << viewLineCount();
+    sonicDebug() << "KateLineLayout: " << this << " valid " << isValid() << " line " << line() << " width " << width() << " viewLineCount "
+                 << viewLineCount();
 }
 
 int KateLineLayout::viewLineForColumn(int column) const

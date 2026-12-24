@@ -11,33 +11,21 @@
 #include <katedocument.h>
 #include <kateplaintextsearch.h>
 
+#include <QLoggingCategory>
 #include <QStandardPaths>
 #include <QTest>
 
 QTEST_MAIN(PlainTextSearchTest)
 
-QtMessageHandler PlainTextSearchTest::s_msgHandler = nullptr;
-
-void myMessageOutput(QtMsgType type, const QMessageLogContext &context, const QString &msg)
-{
-    switch (type) {
-    case QtDebugMsg:
-        /* do nothing */
-        break;
-    default:
-        PlainTextSearchTest::s_msgHandler(type, context, msg);
-    }
-}
-
 void PlainTextSearchTest::initTestCase()
 {
     QStandardPaths::setTestModeEnabled(true);
-    s_msgHandler = qInstallMessageHandler(myMessageOutput);
+    QLoggingCategory::setFilterRules(QStringLiteral("*.debug=false"));
 }
 
 void PlainTextSearchTest::cleanupTestCase()
 {
-    qInstallMessageHandler(nullptr);
+    QLoggingCategory::setFilterRules(QString());
 }
 
 PlainTextSearchTest::PlainTextSearchTest()

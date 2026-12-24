@@ -11,9 +11,9 @@
 #include "kateconfig.h"
 #include "katedocument.h"
 #include "kateglobal.h"
-#include "katepartdebug.h"
 #include "katesyntaxmanager.h"
 #include "ktexteditor/message.h"
+#include <Sonic/Logging/Log>
 
 #include <KEncodingProber>
 #include <KLocalizedString>
@@ -197,9 +197,9 @@ bool KateBuffer::canEncode()
             Q_UNUSED(result);
         }
         if (encoder.hasError()) {
-            qCDebug(LOG_KTE) << QLatin1String("ENC NAME: ") << m_doc->config()->encoding();
-            qCDebug(LOG_KTE) << QLatin1String("STRING LINE: ") << line(i).text();
-            qCDebug(LOG_KTE) << QLatin1String("ENC WORKING: FALSE");
+            sonicDebug() << QLatin1String("ENC NAME: ") << m_doc->config()->encoding();
+            sonicDebug() << QLatin1String("STRING LINE: ") << line(i).text();
+            sonicDebug() << QLatin1String("ENC WORKING: FALSE");
 
             return false;
         }
@@ -330,8 +330,8 @@ void KateBuffer::doHighlight(int startLine, int endLine, bool invalidate)
 #ifdef BUFFER_DEBUGGING
     QTime t;
     t.start();
-    qCDebug(LOG_KTE) << "HIGHLIGHTED START --- NEED HL, LINESTART: " << startLine << " LINEEND: " << endLine;
-    qCDebug(LOG_KTE) << "HL UNTIL LINE: " << m_lineHighlighted;
+    sonicDebug() << "HIGHLIGHTED START --- NEED HL, LINESTART: " << startLine << " LINEEND: " << endLine;
+    sonicDebug() << "HL UNTIL LINE: " << m_lineHighlighted;
 #endif
 
     // if possible get previous line, otherwise create 0 line.
@@ -356,14 +356,14 @@ void KateBuffer::doHighlight(int startLine, int endLine, bool invalidate)
 
 #ifdef BUFFER_DEBUGGING
         // debug stuff
-        qCDebug(LOG_KTE) << "current line to hl: " << current_line;
-        qCDebug(LOG_KTE) << "text length: " << textLine->length() << " attribute list size: " << textLine->attributesList().size();
+        sonicDebug() << "current line to hl: " << current_line;
+        sonicDebug() << "text length: " << textLine->length() << " attribute list size: " << textLine->attributesList().size();
 
         const QList<int> &ml(textLine->attributesList());
         for (int i = 2; i < ml.size(); i += 3) {
-            qCDebug(LOG_KTE) << "start: " << ml.at(i - 2) << " len: " << ml.at(i - 1) << " at: " << ml.at(i) << " ";
+            sonicDebug() << "start: " << ml.at(i - 2) << " len: " << ml.at(i - 1) << " at: " << ml.at(i) << " ";
         }
-        qCDebug(LOG_KTE);
+        sonicDebug();
 #endif
 
         // need we to continue ?
@@ -384,7 +384,7 @@ void KateBuffer::doHighlight(int startLine, int endLine, bool invalidate)
     // tag the changed lines !
     if (invalidate) {
 #ifdef BUFFER_DEBUGGING
-        qCDebug(LOG_KTE) << "HIGHLIGHTED TAG LINES: " << startLine << current_line;
+        sonicDebug() << "HIGHLIGHTED TAG LINES: " << startLine << current_line;
 #endif
 
         Q_EMIT tagLines({startLine, qMax(current_line, oldHighlighted)});
@@ -396,10 +396,10 @@ void KateBuffer::doHighlight(int startLine, int endLine, bool invalidate)
     }
 
 #ifdef BUFFER_DEBUGGING
-    qCDebug(LOG_KTE) << "HIGHLIGHTED END --- NEED HL, LINESTART: " << startLine << " LINEEND: " << endLine;
-    qCDebug(LOG_KTE) << "HL UNTIL LINE: " << m_lineHighlighted;
-    qCDebug(LOG_KTE) << "HL DYN COUNT: " << KateHlManager::self()->countDynamicCtxs() << " MAX: " << m_maxDynamicContexts;
-    qCDebug(LOG_KTE) << "TIME TAKEN: " << t.elapsed();
+    sonicDebug() << "HIGHLIGHTED END --- NEED HL, LINESTART: " << startLine << " LINEEND: " << endLine;
+    sonicDebug() << "HL UNTIL LINE: " << m_lineHighlighted;
+    sonicDebug() << "HL DYN COUNT: " << KateHlManager::self()->countDynamicCtxs() << " MAX: " << m_maxDynamicContexts;
+    sonicDebug() << "TIME TAKEN: " << t.elapsed();
 #endif
 }
 

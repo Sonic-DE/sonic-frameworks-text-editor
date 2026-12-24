@@ -17,6 +17,11 @@
 #include <QMainWindow>
 #include <QTest>
 
+#include <Sonic/Logging/Log>
+
+// The shared vimode test code logs
+SONIC_LOGGING_COMPONENT("org.sonicde.frameworks.texteditor.tests.vimode.hlsearch")
+
 using namespace KTextEditor;
 
 #define TestHighlight(...) TestHighlight_(__LINE__, __FILE__, __VA_ARGS__)

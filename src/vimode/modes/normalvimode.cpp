@@ -14,12 +14,12 @@
 #include "kateconfig.h"
 #include "katedocument.h"
 #include "kateglobal.h"
-#include "katepartdebug.h"
 #include "katerenderer.h"
 #include "kateundomanager.h"
 #include "kateviewhelpers.h"
 #include "kateviewinternal.h"
 #include "kateviinputmode.h"
+#include <Sonic/Logging/Log>
 #include <ktexteditor/attribute.h>
 #include <vimode/emulatedcommandbar/emulatedcommandbar.h>
 #include <vimode/globalstate.h>
@@ -293,7 +293,7 @@ bool NormalViMode::handleKeypress(const QKeyEvent *e)
                                 m_viInputModeManager->clearCurrentChangeLog();
                             }
                         } else {
-                            qCDebug(LOG_KTE) << "Invalid position: (" << r.endLine << "," << r.endColumn << ")";
+                            sonicDebug() << "Invalid position: (" << r.endLine << "," << r.endColumn << ")";
                         }
 
                         resetParser();
@@ -337,9 +337,9 @@ bool NormalViMode::handleKeypress(const QKeyEvent *e)
                         if (m_commandRange.valid) {
                             executeCommand(&commands().at(m_motionOperatorIndex));
                         } else {
-                            qCDebug(LOG_KTE) << "Invalid range: "
-                                             << "from (" << m_commandRange.startLine << "," << m_commandRange.startColumn << ")"
-                                             << "to (" << m_commandRange.endLine << "," << m_commandRange.endColumn << ")";
+                            sonicDebug() << "Invalid range: "
+                                         << "from (" << m_commandRange.startLine << "," << m_commandRange.startColumn << ")"
+                                         << "to (" << m_commandRange.endLine << "," << m_commandRange.endColumn << ")";
                         }
 
                         if (m_viInputModeManager->getCurrentViMode() == ViMode::NormalMode) {

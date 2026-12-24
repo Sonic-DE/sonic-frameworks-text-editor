@@ -8,9 +8,9 @@
 #include "kateconfig.h"
 #include "katedocument.h"
 #include "katelayoutcache.h"
-#include "katepartdebug.h"
 #include "katerenderer.h"
 #include "kateview.h"
+#include <Sonic/Logging/Log>
 
 #include <QPainter>
 
@@ -60,7 +60,7 @@ bool KateTextPreview::centerView() const
 void KateTextPreview::setScaleFactor(qreal factor)
 {
     if (m_scale <= 0.0) {
-        qCWarning(LOG_KTE) << "Negative scale factors are not supported, ignoring.";
+        sonicWarning() << "Negative scale factors are not supported, ignoring.";
         return;
     }
 

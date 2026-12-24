@@ -20,9 +20,12 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QJSEngine>
+#include <QLoggingCategory>
 #include <QProcess>
 #include <QStandardPaths>
 #include <QTest>
+
+#include <Sonic/Logging/Log>
 
 #include "script_test_base.h"
 #include "testutils.h"
@@ -31,21 +34,11 @@ using namespace Qt::StringLiterals;
 
 const QString testDataPath(QLatin1String(TEST_DATA_DIR));
 
-QtMessageHandler ScriptTestBase::m_msgHandler = nullptr;
-void noDebugMessageOutput(QtMsgType type, const QMessageLogContext &context, const QString &msg)
-{
-    switch (type) {
-    case QtDebugMsg:
-        break;
-    default:
-        ScriptTestBase::m_msgHandler(type, context, msg);
-    }
-}
-
 void ScriptTestBase::initTestCase()
 {
     QStandardPaths::setTestModeEnabled(true);
-    m_msgHandler = qInstallMessageHandler(noDebugMessageOutput);
+    // The scripts' debug output would drown the test results
+    QLoggingCategory::setFilterRules(u"*.debug=false"_s);
     m_document = new KTextEditor::DocumentPrivate(false, false);
     m_view = static_cast<KTextEditor::ViewPrivate *>(m_document->createView(nullptr));
     m_view->config()->setValue(KateViewConfig::AutoBrackets, false);
@@ -54,7 +47,7 @@ void ScriptTestBase::initTestCase()
 
 void ScriptTestBase::cleanupTestCase()
 {
-    qInstallMessageHandler(m_msgHandler);
+    QLoggingCategory::setFilterRules(QString());
     delete m_env;
     delete m_view;
     delete m_document;
@@ -135,7 +128,7 @@ inline QByteArray filesDiff(const QString &refFile, const QString &outFile)
      * else: trivial output of mismatching characters, e.g. for windows testing without diff
      */
     else {
-        qDebug() << "'diff' executable is not in the PATH, no difference output";
+        sonicDebug() << "'diff' executable is not in the PATH, no difference output";
     }
 
     // there were diffs

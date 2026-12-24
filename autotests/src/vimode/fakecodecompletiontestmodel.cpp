@@ -16,6 +16,8 @@
 
 #include <QTest>
 
+#include <Sonic/Logging/Log>
+
 using namespace KTextEditor;
 
 FakeCodeCompletionTestModel::FakeCodeCompletionTestModel(KTextEditor::View *parent)
@@ -98,7 +100,7 @@ QVariant FakeCodeCompletionTestModel::data(const QModelIndex &index, int role) c
 
 void FakeCodeCompletionTestModel::executeCompletionItem(KTextEditor::View *view, const KTextEditor::Range &word, const QModelIndex &index) const
 {
-    qDebug() << "word: " << word << "(" << view->document()->text(word) << ")";
+    sonicDebug() << "word: " << word << "(" << view->document()->text(word) << ")";
     const Cursor origCursorPos = m_kateView->cursorPosition();
     const QString textToInsert = m_completions[index.row()];
     const QString textAfterCursor = view->document()->text(Range(word.end(), Cursor(word.end().line(), view->document()->lineLength(word.end().line()))));

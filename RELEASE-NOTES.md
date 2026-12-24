@@ -9,8 +9,8 @@ Sonic Frameworks Text Editor is the full-featured text editing component built i
   Cancel button, and a second Replace All can no longer leave the document in an unfinished edit.
 - The number of matches found now shows correctly in Croatian, Farsi, Frisian, Gujarati, Hindi,
   Kurdish, Macedonian, Maithili, Malayalam and Occitan, where it used to say nothing was found.
-- Behind the scenes: the build no longer warns about an outdated remote-storage check, and unused
-  debugging code was removed.
+- Behind the scenes: the build no longer warns about an outdated remote-storage check, unused
+  debugging code was removed, and the editor now logs through SonicDE's own logging.
 
 ## 6.31.0 (2026-10-20)
 

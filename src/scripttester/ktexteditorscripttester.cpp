@@ -21,10 +21,12 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QJSEngine>
+#include <QLoggingCategory>
 #include <QStandardPaths>
 #include <QVarLengthArray>
 #include <QtEnvironmentVariables>
-#include <QtLogging>
+
+#include <Sonic/Logging/Logging>
 
 using namespace Qt::Literals::StringLiterals;
 
@@ -920,18 +922,9 @@ static qsizetype timeNowInMs()
     return std::chrono::duration_cast<std::chrono::milliseconds>(t).count();
 }
 
-QtMessageHandler originalHandler = nullptr;
-/**
- * Remove messages from kf.sonnet.core when no backend is found.
- */
-static void filterMessageOutput(QtMsgType type, const QMessageLogContext &context, const QString &msg)
-{
-    if (originalHandler && context.category != std::string_view("kf.sonnet.core")) {
-        originalHandler(type, context, msg);
-    }
-}
-
 } // anonymous namespace
+
+SONIC_LOGGING_COMPONENT("org.sonicde.frameworks.texteditor.scripttester")
 
 int main(int ac, char **av)
 {
@@ -941,7 +934,10 @@ int main(int ac, char **av)
     qputenv("QT_QPA_PLATFORM", "offscreen"); // equivalent to `-platform offscreen` in cli
 
     QStandardPaths::setTestModeEnabled(true);
-    originalHandler = qInstallMessageHandler(filterMessageOutput);
+    // A test tool run by builds: messages go to stderr only, never to a log file
+    Sonic::Logging::install({.journald = false, .writeLogFile = false});
+    // Drop the spell checker's messages when no backend is found
+    QLoggingCategory::setFilterRules(u"kf.sonnet.core=false"_s);
 
     /*
      * App
@@ -1099,7 +1095,7 @@ Colors:
 
     QFile output;
     if (!output.open(stderr, QIODevice::WriteOnly)) {
-        qWarning("Failed to open stderr");
+        sonicWarning() << "Failed to open stderr";
     }
     ScriptTester scriptTester(&output, query.format, query.paths, query.executionConfig, query.diff, defaultPlaceholder, &engine, &doc, &view);
 

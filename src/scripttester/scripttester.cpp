@@ -20,6 +20,8 @@
 #include <QStandardPaths>
 #include <QVarLengthArray>
 
+#include <Sonic/Logging/Log>
+
 namespace KTextEditor
 {
 
@@ -2694,7 +2696,7 @@ bool ScriptTester::testIndentFiles(const QString &name, const QString &dataDir, 
              * else: trivial output of mismatching characters, e.g. for windows testing without diff
              */
             else {
-                qDebug() << "Trivial differences output as the 'diff' executable is not in the PATH";
+                sonicDebug() << "Trivial differences output as the 'diff' executable is not in the PATH";
                 m_stream << "--- "_L1 << expectedFile.path << "\n+++ " << resultPath << '\n';
                 const auto expectedLines = QStringView(expectedFile.text).split(u'\n');
                 const auto outputLines = QStringView(output).split(u'\n');

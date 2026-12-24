@@ -16,6 +16,10 @@
 #include <QStringDecoder>
 #include <QTest>
 
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.frameworks.texteditor.tests.scripttester")
+
 using namespace Qt::Literals::StringLiterals;
 
 namespace
@@ -109,7 +113,7 @@ static void compareOutput(const QString &suffixFile, QJSEngine &engine, KTextEdi
      * else: trivial output of mismatching characters, e.g. for windows testing without diff
      */
     else {
-        qDebug() << "Trivial differences output as the 'diff' executable is not in the PATH";
+        sonicDebug() << "Trivial differences output as the 'diff' executable is not in the PATH";
         auto expectedLines = QStringView(d.expectedOutput).split(u'\n');
         auto outputLines = QStringView(outputResult).split(u'\n');
         for (qsizetype i = 0; i < expectedLines.size() || i < outputLines.size(); ++i) {

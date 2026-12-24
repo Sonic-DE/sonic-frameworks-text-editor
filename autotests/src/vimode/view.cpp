@@ -17,6 +17,10 @@
 #include <QMainWindow>
 #include <QTest>
 
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.frameworks.texteditor.tests.vimode.view")
+
 using namespace KTextEditor;
 
 QTEST_MAIN(ViewTest)
@@ -58,7 +62,7 @@ void ViewTest::yankHighlightingTests()
     TestPressKey(QStringLiteral("w\\ctrl-ve2jY"));
     {
         const QList<Kate::TextRange *> rangesAfterYank = rangesOnFirstLines(3);
-        qDebug() << "Ranges after yank:" << rangesAfterYank;
+        sonicDebug() << "Ranges after yank:" << rangesAfterYank;
         QCOMPARE(rangesAfterYank.size(), rangesInitial.size() + 3);
         const auto expectedColumn = std::array<int, 3>{2, 16, 9};
         for (int line = 0; line < 3; line++) {

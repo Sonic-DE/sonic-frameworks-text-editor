@@ -5,7 +5,7 @@
 */
 
 #include "completion.h"
-#include "katepartdebug.h"
+#include <Sonic/Logging/Log>
 
 using namespace KateVi;
 
@@ -15,7 +15,7 @@ Completion::Completion(const QString &completedText, bool removeTail, Completion
     , m_completionType(completionType)
 {
     if (m_completionType == FunctionWithArgs || m_completionType == FunctionWithoutArgs) {
-        qCDebug(LOG_KTE) << "Completing a function while not removing tail currently unsupported; will remove tail instead";
+        sonicDebug() << "Completing a function while not removing tail currently unsupported; will remove tail instead";
         m_removeTail = true;
     }
 }

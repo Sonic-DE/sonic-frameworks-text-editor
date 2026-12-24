@@ -12,12 +12,12 @@
 #include "katebuffer.h"
 #include "kateconfig.h"
 #include "kateglobal.h"
-#include "katepartdebug.h"
 #include "kateview.h"
 #include "spellcheck.h"
 #include "spellingmenu.h"
+#include <Sonic/Logging/Log>
 
-#define ON_THE_FLY_DEBUG qCDebug(LOG_KTE)
+#define ON_THE_FLY_DEBUG sonicDebug()
 
 namespace
 {
