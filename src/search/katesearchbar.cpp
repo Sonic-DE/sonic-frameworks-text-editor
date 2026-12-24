@@ -40,15 +40,6 @@
 
 #include <vector>
 
-// Turn debug messages on/off here
-// #define FAST_DEBUG_ENABLE
-
-#ifdef FAST_DEBUG_ENABLE
-#define FAST_DEBUG(x) qCDebug(LOG_KTE) << x
-#else
-#define FAST_DEBUG(x)
-#endif
-
 using namespace KTextEditor;
 
 namespace
@@ -571,7 +562,6 @@ bool KateSearchBar::findOrReplace(SearchDirection searchDirection, const QString
             inputRange.setRange(Cursor(0, 0), cursorPos);
         }
     }
-    FAST_DEBUG("Search range is" << inputRange);
 
     KateMatch match(m_view->doc(), enabledOptions);
     Range afterReplace = Range::invalid();
