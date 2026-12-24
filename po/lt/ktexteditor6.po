@@ -3745,6 +3745,12 @@ msgstr[3] "Padarytas %1 pakeitimas"
 
 #: search/katesearchbar.cpp:300
 #, kde-format
+msgctxt "shown after the number of matches or replacements"
+msgid "Too many to highlight."
+msgstr "Per daug, kad būtų paryškinta."
+
+#: search/katesearchbar.cpp
+#, kde-format
 msgctxt "short translation"
 msgid "1 match found"
 msgid_plural "%1 matches found"

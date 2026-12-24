@@ -3430,11 +3430,17 @@ msgstr[1] "Remplaçar"
 #: search/katesearchbar.cpp:300
 #, fuzzy, kde-format
 #| msgid "Not found"
+msgctxt "shown after the number of matches or replacements"
+msgid "Too many to highlight."
+msgstr "Tròp nombroses per las metre en evidéncia."
+
+#: search/katesearchbar.cpp
+#, kde-format
 msgctxt "short translation"
 msgid "1 match found"
 msgid_plural "%1 matches found"
-msgstr[0] "Pas trobat"
-msgstr[1] "Pas trobat"
+msgstr[0] "%1 correspondéncia trobada"
+msgstr[1] "%1 correspondéncias trobadas"
 
 #: search/katesearchbar.cpp:374
 #, kde-format

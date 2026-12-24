@@ -3737,6 +3737,12 @@ msgstr[1] "ප්‍රතිස්ථාපන %1 ක් කරන ලදි"
 #, fuzzy, kde-format
 #| msgid "1 match found"
 #| msgid_plural "%1 matches found"
+msgctxt "shown after the number of matches or replacements"
+msgid "Too many to highlight."
+msgstr "ඉස්මතු කිරීමට ඕනෑවට වඩා වැඩිය."
+
+#: search/katesearchbar.cpp
+#, kde-format
 msgctxt "short translation"
 msgid "1 match found"
 msgid_plural "%1 matches found"

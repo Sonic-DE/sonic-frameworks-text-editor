@@ -3608,12 +3608,18 @@ msgstr[2] "Izvršeno je %1 zamjena."
 #: search/katesearchbar.cpp:300
 #, fuzzy, kde-format
 #| msgid "Not found"
+msgctxt "shown after the number of matches or replacements"
+msgid "Too many to highlight."
+msgstr "Previše za isticanje."
+
+#: search/katesearchbar.cpp
+#, kde-format
 msgctxt "short translation"
 msgid "1 match found"
 msgid_plural "%1 matches found"
-msgstr[0] "Nije nađeno."
-msgstr[1] "Nije nađeno."
-msgstr[2] "Nije nađeno."
+msgstr[0] "%1 podudaranje pronađeno"
+msgstr[1] "%1 podudaranja pronađena"
+msgstr[2] "%1 podudaranja pronađeno"
 
 #: search/katesearchbar.cpp:374
 #, kde-format

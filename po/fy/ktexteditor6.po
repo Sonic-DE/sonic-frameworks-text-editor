@@ -3884,11 +3884,17 @@ msgstr[1] "1 ferfanging dien op %2"
 #: search/katesearchbar.cpp:300
 #, fuzzy, kde-format
 #| msgid "Not found"
+msgctxt "shown after the number of matches or replacements"
+msgid "Too many to highlight."
+msgstr "Te folle om te markearjen."
+
+#: search/katesearchbar.cpp
+#, kde-format
 msgctxt "short translation"
 msgid "1 match found"
 msgid_plural "%1 matches found"
-msgstr[0] "Net fûn"
-msgstr[1] "Net fûn"
+msgstr[0] "%1 oerienkomst fûn"
+msgstr[1] "%1 oerienkomsten fûn"
 
 #: search/katesearchbar.cpp:374
 #, fuzzy, kde-format

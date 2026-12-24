@@ -3598,11 +3598,17 @@ msgstr[1] "बदलू (R)"
 #: search/katesearchbar.cpp:300
 #, fuzzy, kde-format
 #| msgid "Not found"
+msgctxt "shown after the number of matches or replacements"
+msgid "Too many to highlight."
+msgstr "हाइलाइट करबाक लेल बहुत बेसी।"
+
+#: search/katesearchbar.cpp
+#, kde-format
 msgctxt "short translation"
 msgid "1 match found"
 msgid_plural "%1 matches found"
-msgstr[0] "नहि भेटल"
-msgstr[1] "नहि भेटल"
+msgstr[0] "%1 मिलान भेटल"
+msgstr[1] "%1 मिलान भेटल"
 
 #: search/katesearchbar.cpp:374
 #, fuzzy, kde-format

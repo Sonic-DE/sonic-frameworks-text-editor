@@ -4,6 +4,9 @@ Sonic Frameworks Text Editor is the full-featured text editing component built i
 
 ## Unreleased
 
+- Find All and Replace All now tell you when there are too many matches to highlight them all.
+- The number of matches found now shows correctly in Croatian, Farsi, Frisian, Gujarati, Hindi,
+  Kurdish, Macedonian, Maithili, Malayalam and Occitan, where it used to say nothing was found.
 - Behind the scenes: the build no longer warns about an outdated remote-storage check.
 
 ## 6.31.0 (2026-10-20)

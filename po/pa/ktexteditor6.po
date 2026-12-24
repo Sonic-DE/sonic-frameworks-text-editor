@@ -3570,6 +3570,12 @@ msgstr[1] "%1 ਤਬਦੀਲੀਆਂ ਕੀਤੀਆਂ ਗਈਆਂ"
 
 #: search/katesearchbar.cpp:300
 #, kde-format
+msgctxt "shown after the number of matches or replacements"
+msgid "Too many to highlight."
+msgstr "ਉਘਾੜਨ ਲਈ ਬਹੁਤ ਜ਼ਿਆਦਾ।"
+
+#: search/katesearchbar.cpp
+#, kde-format
 msgctxt "short translation"
 msgid "1 match found"
 msgid_plural "%1 matches found"

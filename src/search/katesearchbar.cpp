@@ -53,6 +53,9 @@ using namespace KTextEditor;
 
 namespace
 {
+// Find or Replace All highlights its ranges up to this many; rendering breaks down beyond it.
+constexpr int maxHighlightings = 65536;
+
 class AddMenuManager
 {
 private:
@@ -302,6 +305,9 @@ void KateSearchBar::showResultMessage()
         text = i18ncp("short translation", "1 replacement made", "%1 replacements made", m_matchCounter);
     } else {
         text = i18ncp("short translation", "1 match found", "%1 matches found", m_matchCounter);
+    }
+    if (m_matchCounter >= maxHighlightings) {
+        text += QLatin1Char(' ') + i18nc("shown after the number of matches or replacements", "Too many to highlight.");
     }
 
     if (m_infoMessage) {
@@ -819,10 +825,6 @@ void KateSearchBar::findOrReplaceAll()
         return;
     }
 
-    // we highlight all ranges of a replace, up to some hard limit
-    // e.g. if you replace 100000 things, rendering will break down otherwise ;=)
-    const int maxHighlightings = 65536;
-
     // reuse match object to avoid massive moving range creation
     KateMatch match(m_view->doc(), m_jobOptions);
 
@@ -872,9 +874,9 @@ void KateSearchBar::findOrReplaceAll()
             if (m_matchCounter < maxHighlightings) {
                 m_highlightRanges.push_back(lastRange);
             } else if (m_matchCounter == maxHighlightings) {
+                // showResultMessage() tells the user
                 m_highlightRanges.clear();
                 clearHighlights();
-                // TODO Info user that highlighting is disabled
             }
 
             // Continue after match
