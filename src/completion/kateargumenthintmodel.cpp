@@ -5,7 +5,7 @@
 */
 
 #include "kateargumenthintmodel.h"
-#include "katepartdebug.h"
+#include <Sonic/Logging/Log>
 #include <ktexteditor/codecompletionmodel.h>
 
 #include <QTextFormat>
@@ -29,7 +29,7 @@ QModelIndex KateArgumentHintModel::mapToSource(const QModelIndex &index) const
 
     KateCompletionModel::ModelRow source = group()->filtered[m_rows[index.row()]].sourceRow();
     if (!source.completionModel) {
-        qCDebug(LOG_KTE) << "KateArgumentHintModel::data: Row does not exist in source";
+        sonicDebug() << "KateArgumentHintModel::data: Row does not exist in source";
         return QModelIndex();
     }
 
@@ -82,25 +82,25 @@ KateArgumentHintModel::KateArgumentHintModel(KateCompletionModel *parent)
 QVariant KateArgumentHintModel::data(const QModelIndex &index, int role) const
 {
     if (size_t(index.row()) >= m_rows.size()) {
-        // qCDebug(LOG_KTE) << "KateArgumentHintModel::data: index out of bound: " << index.row() << " total filtered: " << m_rows.count();
+        // sonicDebug() << "KateArgumentHintModel::data: index out of bound: " << index.row() << " total filtered: " << m_rows.count();
         return QVariant();
     }
 
     if (m_rows[index.row()] < 0 || m_rows[index.row()] >= (int)group()->filtered.size()) {
-        qCDebug(LOG_KTE) << "KateArgumentHintModel::data: index out of bound: " << m_rows[index.row()] << " total filtered: " << (int)group()->filtered.size();
+        sonicDebug() << "KateArgumentHintModel::data: index out of bound: " << m_rows[index.row()] << " total filtered: " << (int)group()->filtered.size();
         return QVariant();
     }
 
     KateCompletionModel::ModelRow source = group()->filtered[m_rows[index.row()]].sourceRow();
     if (!source.completionModel) {
-        qCDebug(LOG_KTE) << "KateArgumentHintModel::data: Row does not exist in source";
+        sonicDebug() << "KateArgumentHintModel::data: Row does not exist in source";
         return QVariant();
     }
 
     QModelIndex sourceIndex = source.index.sibling(source.index.row(), index.column());
 
     if (!sourceIndex.isValid()) {
-        qCDebug(LOG_KTE) << "KateArgumentHintModel::data: Source-index is not valid";
+        sonicDebug() << "KateArgumentHintModel::data: Source-index is not valid";
         return QVariant();
     }
 

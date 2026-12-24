@@ -16,6 +16,10 @@
 #include <QStandardPaths>
 #include <QTest>
 
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.frameworks.texteditor.tests.regexpsearch")
+
 QTEST_MAIN(RegExpSearchTest)
 
 #define testNewRow() (QTest::newRow(QStringLiteral("line %1").arg(__LINE__).toLatin1().data()))
@@ -251,7 +255,7 @@ void RegExpSearchTest::testAnchoredRegexp()
 
     static int i = 0;
     if (i == 34 || i == 36) {
-        qDebug() << i;
+        sonicDebug() << i;
     }
     i++;
 

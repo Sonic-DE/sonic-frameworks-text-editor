@@ -18,6 +18,10 @@
 #include <QMainWindow>
 #include <QTest>
 
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.frameworks.texteditor.tests.vimode.modes")
+
 using namespace Qt::StringLiterals;
 using namespace KTextEditor;
 
@@ -1598,7 +1602,7 @@ void ModesTest::VisualExternalTests()
     kate_view->setSelection(Range(Cursor(0, 1), Cursor(0, 4)));
     QCOMPARE(kate_document->text(kate_view->selectionRange()), QStringLiteral("oo "));
     kate_view->setInputMode(View::ViInputMode);
-    qDebug() << "selected: " << kate_document->text(kate_view->selectionRange());
+    sonicDebug() << "selected: " << kate_document->text(kate_view->selectionRange());
     QVERIFY(kate_view->currentInputMode()->viewInputMode() == View::ViInputMode);
     vi_input_mode = static_cast<KateViInputMode *>(kate_view->currentInputMode());
     vi_input_mode_manager = vi_input_mode->viInputModeManager();

@@ -16,6 +16,8 @@
 #include <QTextBlock>
 #include <QToolButton>
 
+#include <Sonic/Logging/Log>
+
 class ArgumentHighlighter : public QSyntaxHighlighter
 {
 public:
@@ -55,7 +57,7 @@ static QList<QTextLayout::FormatRange> highlightingFromVariantList(const QList<Q
         format.format = customHighlights[i + 2].value<QTextFormat>().toCharFormat();
 
         if (!format.format.isValid()) {
-            qWarning() << "Format is not valid";
+            sonicWarning() << "Format is not valid";
             continue;
         }
 

@@ -15,9 +15,9 @@
 #include <QTimer>
 
 #include "kateconfig.h"
-#include "katepartdebug.h"
 #include "katerenderer.h"
 #include "kateview.h"
+#include <Sonic/Logging/Log>
 
 #include "documentation_tip.h"
 #include "katecompletiondelegate.h"
@@ -132,7 +132,7 @@ static bool measureColumnSizes(const KateCompletionTree *tree,
         for (int a = 0; a < columnSize.size(); a++) {
             QSize s = tree->sizeHintForIndex(current.sibling(row, a));
             if (s.width() > 2000) {
-                qCDebug(LOG_KTE) << "got invalid size-hint of width " << s.width();
+                sonicDebug() << "got invalid size-hint of width " << s.width();
             } else if (s.width() > columnSize[a]) {
                 columnSize[a] = s.width();
             }
@@ -255,7 +255,7 @@ void KateCompletionTree::resizeColumns(bool firstShow, bool forceResize)
         }
         // For the first column (which is arrow-down / arrow-right) we keep its width to 20
         // to prevent glitches and weird resizes when we have no expanding items in the view
-        //       qCDebug(LOG_KTE) << "resizing viewport to" << totalColumnsWidth;
+        //       sonicDebug() << "resizing viewport to" << totalColumnsWidth;
         viewport()->resize(totalColumnsWidth, viewport()->height());
     }
 
@@ -274,7 +274,7 @@ void KateCompletionTree::resizeColumns(bool firstShow, bool forceResize)
     }
 
     if (maximumResize > 0 || forceResize || oldIndentWidth != newIndentWidth) {
-        //   qCDebug(LOG_KTE) << geometry() << "newWidth" << newWidth << "current width" << width() << "target width" << newWidth + scrollBarWidth;
+        //   sonicDebug() << geometry() << "newWidth" << newWidth << "current width" << width() << "target width" << newWidth + scrollBarWidth;
 
         if ((newWidth + scrollBarWidth) != width() && originalViewportWidth != totalColumnsWidth) {
             auto width = newWidth + scrollBarWidth + 2;
@@ -282,14 +282,14 @@ void KateCompletionTree::resizeColumns(bool firstShow, bool forceResize)
             resize(width - (2 * widget()->frameWidth()), widget()->height() - (2 * widget()->frameWidth()));
         }
 
-        //   qCDebug(LOG_KTE) << "created geometry:" << widget()->geometry() << geometry() << "newWidth" << newWidth << "viewport" << viewport()->width();
+        //   sonicDebug() << "created geometry:" << widget()->geometry() << geometry() << "newWidth" << newWidth << "viewport" << viewport()->width();
 
         if (viewport()->width() > totalColumnsWidth) { // Set the size of the last column to fill the whole rest of the widget
             setColumnWidth(numColumns - 1, viewport()->width() - columnViewportPosition(numColumns - 1));
         }
 
         /*  for(int a = 0; a < numColumns; ++a)
-            qCDebug(LOG_KTE) << "column" << a << columnWidth(a) << "target:" << columnSize[a];*/
+            sonicDebug() << "column" << a << columnWidth(a) << "target:" << columnSize[a];*/
 
         if (oldIndentWidth != newIndentWidth) {
             if (!forceResize) {

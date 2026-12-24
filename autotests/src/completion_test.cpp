@@ -24,6 +24,10 @@
 #include <QStandardPaths>
 #include <QTest>
 
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.frameworks.texteditor.tests.completion")
+
 QTEST_MAIN(CompletionTest)
 
 using namespace KTextEditor;
@@ -156,7 +160,7 @@ void CompletionTest::testCustomRange1()
     invokeCompletionBox(m_view);
 
     Range complRange = *m_view->completionWidget()->completionRange(testModel);
-    qDebug() << complRange;
+    sonicDebug() << complRange;
     QCOMPARE(complRange, Range(Cursor(0, 0), Cursor(0, 3)));
     QCOMPARE(countItems(model), 14);
 

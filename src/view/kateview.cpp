@@ -33,7 +33,6 @@
 #include "katemessagewidget.h"
 #include "katemodelinecompletion.h"
 #include "katemodemenu.h"
-#include "katepartdebug.h"
 #include "katerenderer.h"
 #include "katestatusbar.h"
 #include "katetemplatehandler.h"
@@ -49,6 +48,7 @@
 #include "spellcheck/spellcheck.h"
 #include "spellcheck/spellcheckdialog.h"
 #include "spellcheck/spellingmenu.h"
+#include <Sonic/Logging/Log>
 
 #include <KTextEditor/Message>
 #include <ktexteditor/annotationinterface.h>
@@ -1714,7 +1714,7 @@ void KTextEditor::ViewPrivate::slotDocumentReloaded()
 
 void KTextEditor::ViewPrivate::slotGotFocus()
 {
-    // qCDebug(LOG_KTE) << "KTextEditor::ViewPrivate::slotGotFocus";
+    // sonicDebug() << "KTextEditor::ViewPrivate::slotGotFocus";
     currentInputMode()->gotFocus();
 
     //  update current view and scrollbars
@@ -1734,7 +1734,7 @@ void KTextEditor::ViewPrivate::slotGotFocus()
 
 void KTextEditor::ViewPrivate::slotLostFocus()
 {
-    // qCDebug(LOG_KTE) << "KTextEditor::ViewPrivate::slotLostFocus";
+    // sonicDebug() << "KTextEditor::ViewPrivate::slotLostFocus";
     currentInputMode()->lostFocus();
 
     //  update current view and scrollbars
@@ -2707,7 +2707,7 @@ void KTextEditor::ViewPrivate::repaintText(bool paintOnlyDirty)
 
 void KTextEditor::ViewPrivate::updateView(bool changed)
 {
-    // qCDebug(LOG_KTE) << "KTextEditor::ViewPrivate::updateView";
+    // sonicDebug() << "KTextEditor::ViewPrivate::updateView";
     m_viewInternal->updateView(changed);
     m_viewInternal->m_leftBorder->update();
 }
@@ -3545,7 +3545,7 @@ QList<KTextEditor::Range> KTextEditor::ViewPrivate::selectionRanges() const
     ret << selectionRange();
     std::transform(m_secondaryCursors.begin(), m_secondaryCursors.end(), std::back_inserter(ret), [](const SecondaryCursor &c) {
         if (!c.range) {
-            qWarning() << "selectionRanges(): Unexpected null selection range, please fix";
+            sonicWarning() << "selectionRanges(): Unexpected null selection range, please fix";
             return KTextEditor::Range::invalid();
         }
         return c.range->toRange();
@@ -3556,9 +3556,9 @@ QList<KTextEditor::Range> KTextEditor::ViewPrivate::selectionRanges() const
 void KTextEditor::ViewPrivate::setCursors(const QList<KTextEditor::Cursor> &cursorPositions)
 {
     if (isMulticursorNotAllowed()) {
-        qWarning() << "setCursors failed: Multicursors not allowed because one of the following is true"
-                   << ", blockSelection: " << blockSelection() << ", overwriteMode: " << isOverwriteMode()
-                   << ", viMode: " << (currentInputMode()->viewInputMode() == KTextEditor::View::InputMode::ViInputMode);
+        sonicWarning() << "setCursors failed: Multicursors not allowed because one of the following is true"
+                       << ", blockSelection: " << blockSelection() << ", overwriteMode: " << isOverwriteMode()
+                       << ", viMode: " << (currentInputMode()->viewInputMode() == KTextEditor::View::InputMode::ViInputMode);
         return;
     }
 
@@ -3579,9 +3579,9 @@ void KTextEditor::ViewPrivate::setCursors(const QList<KTextEditor::Cursor> &curs
 void KTextEditor::ViewPrivate::setSelections(const QList<KTextEditor::Range> &selectionRanges)
 {
     if (isMulticursorNotAllowed()) {
-        qWarning() << "setSelections failed: Multicursors not allowed because one of the following is true"
-                   << ", blockSelection: " << blockSelection() << ", overwriteMode: " << isOverwriteMode()
-                   << ", viMode: " << (currentInputMode()->viewInputMode() == KTextEditor::View::InputMode::ViInputMode);
+        sonicWarning() << "setSelections failed: Multicursors not allowed because one of the following is true"
+                       << ", blockSelection: " << blockSelection() << ", overwriteMode: " << isOverwriteMode()
+                       << ", viMode: " << (currentInputMode()->viewInputMode() == KTextEditor::View::InputMode::ViInputMode);
         return;
     }
 
@@ -4566,7 +4566,7 @@ QMenu *KTextEditor::ViewPrivate::contextMenu() const
             client = client->parentClient();
         }
 
-        // qCDebug(LOG_KTE) << "looking up all menu containers";
+        // sonicDebug() << "looking up all menu containers";
         if (client->factory()) {
             const QList<QWidget *> menuContainers = client->factory()->containers(QStringLiteral("menu"));
             for (QWidget *w : menuContainers) {
@@ -4891,7 +4891,7 @@ void KTextEditor::ViewPrivate::notifyAboutRangeChange(KTextEditor::LineRange lin
 {
 #ifdef VIEW_RANGE_DEBUG
     // output args
-    qCDebug(LOG_KTE) << "trigger attribute changed in line range " << lineRange << "needsRepaint" << needsRepaint;
+    sonicDebug() << "trigger attribute changed in line range " << lineRange << "needsRepaint" << needsRepaint;
 #endif
 
     if (deleteRange) {
@@ -4918,7 +4918,7 @@ void KTextEditor::ViewPrivate::slotDelayedUpdateOfView()
 {
 #ifdef VIEW_RANGE_DEBUG
     // output args
-    qCDebug(LOG_KTE) << "delayed attribute changed in line range" << m_lineToUpdateRange;
+    sonicDebug() << "delayed attribute changed in line range" << m_lineToUpdateRange;
 #endif
     // update ranges in
     updateRangesIn(KTextEditor::Attribute::ActivateMouseIn);
@@ -5001,7 +5001,7 @@ void KTextEditor::ViewPrivate::updateRangesIn(KTextEditor::Attribute::Activation
 
 #ifdef VIEW_RANGE_DEBUG
             // found new range for activation
-            qCDebug(LOG_KTE) << "activated new range" << range << "by" << activationType;
+            sonicDebug() << "activated new range" << range << "by" << activationType;
 #endif
         }
     }

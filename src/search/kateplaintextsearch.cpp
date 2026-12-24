@@ -8,8 +8,8 @@
 // BEGIN includes
 #include "kateplaintextsearch.h"
 
-#include "katepartdebug.h"
 #include "kateregexpsearch.h"
+#include <Sonic/Logging/Log>
 #include <ktexteditor/document.h>
 
 #include <QRegularExpression>
@@ -105,7 +105,7 @@ KTextEditor::Range KatePlainTextSearch::search(const QString &text, KTextEditor:
 
         for (int line = backwards ? endLine : startLine; (startLine <= line) && (line <= endLine); line += forInc) {
             if ((line < 0) || (m_document->lines() <= line)) {
-                qCWarning(LOG_KTE) << "line " << line << " is not within interval [0.." << m_document->lines() << ") ... returning invalid range";
+                sonicWarning() << "line " << line << " is not within interval [0.." << m_document->lines() << ") ... returning invalid range";
                 return KTextEditor::Range::invalid();
             }
 

@@ -15,6 +15,8 @@
 #include <ktexteditor/movingcursor.h>
 #include <ktexteditor/movingrange.h>
 
+#include <Sonic/Logging/Log>
+
 #include "cursor.h"
 #include "kateconfig.h"
 #include "katedocument.h"
@@ -626,20 +628,20 @@ void KateTemplateHandler::updateDependentFields(Document *document, Range range,
     bool at_end = m_wholeTemplateRange->toRange().end() == range.end() || m_wholeTemplateRange->toRange().end() == range.start();
     if (m_wholeTemplateRange->toRange().isEmpty() || (!in_range && !at_end)) {
         // edit outside template range, abort
-        ifDebug(qCDebug(LOG_KTE) << "edit outside template range, exiting";) deleteLater();
+        ifDebug(sonicDebug() << "edit outside template range, exiting";) deleteLater();
         return;
     }
 
-    ifDebug(qCDebug(LOG_KTE) << "text changed" << document << range;)
+    ifDebug(sonicDebug() << "text changed" << document << range;)
 
         // find the fields which were modified, if any
         const auto changedFields = fieldsForRange(range, textRemoved);
 
     if (changedFields.isEmpty()) {
-        ifDebug(qCDebug(LOG_KTE) << "edit did not touch any field:" << range;) return;
+        ifDebug(sonicDebug() << "edit did not touch any field:" << range;) return;
     } else if (changedFields.length() == 1 && changedFields[0].kind == TemplateField::FinalCursorPosition) {
         // text changed at final cursor position: the user is done, so exit
-        ifDebug(qCDebug(LOG_KTE) << "final cursor changed:" << range;) deleteLater();
+        ifDebug(sonicDebug() << "final cursor changed:" << range;) deleteLater();
     }
 
     // group all changes into one undo transaction

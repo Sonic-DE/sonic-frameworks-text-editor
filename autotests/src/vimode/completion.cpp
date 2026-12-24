@@ -19,6 +19,10 @@
 #include <QMainWindow>
 #include <QTest>
 
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.frameworks.texteditor.tests.vimode.completion")
+
 using namespace KTextEditor;
 using KateVi::Mappings;
 
@@ -166,7 +170,7 @@ void CompletionTest::FakeCodeCompletionTests()
     // If no opening bracket after the cursor, a function taking at least one argument
     // is added as "function()", and the cursor placed after the opening "(".
     // The addition of "function()" is done in two steps: first "function", then "()".
-    qDebug() << "Fleep";
+    sonicDebug() << "Fleep";
     BeginTest(QStringLiteral("object->"));
     fakeCodeCompletionModel->setCompletions({QStringLiteral("functionCall(...)")});
     KateViewConfig::global()->setValue(KateViewConfig::WordCompletionRemoveTail, true);
@@ -271,7 +275,7 @@ void CompletionTest::FakeCodeCompletionTests()
     TestPressKey(QStringLiteral("f(i\\ctrl- \\enter"));
     QCOMPARE(m_docChanges.size(), 1);
     QCOMPARE(m_docChanges[0].changeType(), DocChange::TextInserted);
-    qDebug() << "Range: " << m_docChanges[0].changeRange();
+    sonicDebug() << "Range: " << m_docChanges[0].changeRange();
     QCOMPARE(m_docChanges[0].changeRange(), Range(Cursor(0, 8), Cursor(0, 20)));
     QCOMPARE(m_docChanges[0].newText(), QStringLiteral("functionCall"));
     TestPressKey(QStringLiteral("X"));
@@ -295,7 +299,7 @@ void CompletionTest::FakeCodeCompletionTests()
 
     // Whitespace before the bracket is fine, though.
     BeginTest(QStringLiteral("object->    (<-Cursor here!"));
-    qDebug() << "NooooO";
+    sonicDebug() << "NooooO";
     fakeCodeCompletionModel->setCompletions({QStringLiteral("functionCall(...)")});
     KateViewConfig::global()->setValue(KateViewConfig::WordCompletionRemoveTail, true);
     fakeCodeCompletionModel->setRemoveTailOnComplete(true);

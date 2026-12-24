@@ -8,7 +8,7 @@
 // BEGIN includes
 #include "kateregexpsearch.h"
 
-#include "katepartdebug.h" // for LOG_KTE
+#include <Sonic/Logging/Log>
 
 #include <ktexteditor/document.h>
 // END  includes
@@ -17,7 +17,7 @@
 // #define FAST_DEBUG_ENABLE
 
 #ifdef FAST_DEBUG_ENABLE
-#define FAST_DEBUG(x) qCDebug(LOG_KTE) << x
+#define FAST_DEBUG(x) sonicDebug() << x
 #else
 #define FAST_DEBUG(x)
 #endif

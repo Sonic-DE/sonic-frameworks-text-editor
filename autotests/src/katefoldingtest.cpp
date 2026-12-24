@@ -19,6 +19,10 @@
 
 #include <memory>
 
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.frameworks.texteditor.tests.folding")
+
 using namespace KTextEditor;
 
 QTEST_MAIN(KateFoldingTest)
@@ -53,7 +57,7 @@ void KateFoldingTest::testCrash311866()
     view->slotFoldToplevelNodes();
     doc.buffer().ensureHighlighted(6);
 
-    qDebug() << "!!! Does the next line crash?";
+    sonicDebug() << "!!! Does the next line crash?";
     view->up();
 }
 

@@ -22,13 +22,13 @@
 #include "katedocument.h"
 #include "kateglobal.h"
 #include "katelayoutcache.h"
-#include "katepartdebug.h"
 #include "katerenderer.h"
 #include "katesyntaxmanager.h"
 #include "katetextlayout.h"
 #include "katetextpreview.h"
 #include "kateview.h"
 #include "kateviewinternal.h"
+#include <Sonic/Logging/Log>
 #include <katebuffer.h>
 #include <ktexteditor/annotationinterface.h>
 #include <ktexteditor/attribute.h>
@@ -70,7 +70,7 @@
 KateMessageLayout::KateMessageLayout(QWidget *parent)
     : QLayout(parent)
 {
-    qCDebug(LOG_KTE);
+    sonicDebug();
 }
 
 KateMessageLayout::~KateMessageLayout()
@@ -586,8 +586,8 @@ void KateScrollBar::updatePixmap()
 
     int pixmapLineWidth = s_pixelMargin + s_lineWidth / charIncrement;
 
-    // qCDebug(LOG_KTE) << "l" << lineIncrement << "c" << charIncrement << "d";
-    // qCDebug(LOG_KTE) << "pixmap" << pixmapLineCount << pixmapLineWidth << "docLines" << m_view->textFolding().visibleLines() << "height" << m_grooveHeight;
+    // sonicDebug() << "l" << lineIncrement << "c" << charIncrement << "d";
+    // sonicDebug() << "pixmap" << pixmapLineCount << pixmapLineWidth << "docLines" << m_view->textFolding().visibleLines() << "height" << m_grooveHeight;
 
     const QBrush backgroundColor = m_view->defaultStyleAttribute(KSyntaxHighlighting::Theme::TextStyle::Normal)->background();
     const QBrush defaultTextColor = m_view->defaultStyleAttribute(KSyntaxHighlighting::Theme::TextStyle::Normal)->foreground();
@@ -736,7 +736,7 @@ void KateScrollBar::updatePixmap()
                 pixelY++;
             }
         }
-        // qCDebug(LOG_KTE) << drawnLines;
+        // sonicDebug() << drawnLines;
         // Draw line modification marker map.
         // Disable this if the document is really huge,
         // since it requires querying every line.
@@ -759,7 +759,7 @@ void KateScrollBar::updatePixmap()
     // set right ratio
     m_pixmap.setDevicePixelRatio(m_view->devicePixelRatioF());
 
-    // qCDebug(LOG_KTE) << time.elapsed();
+    // sonicDebug() << time.elapsed();
     // Redraw the scrollbar widget with the updated pixmap.
     update();
 }
@@ -1408,20 +1408,20 @@ void KateCmdLineEdit::keyPressEvent(QKeyEvent *ev)
             if (!c.isLetterOrNumber() && c != QLatin1Char('-') && c != QLatin1Char('_')) {
                 m_command = KateCmd::self()->queryCommand(text().trimmed());
                 if (m_command) {
-                    // qCDebug(LOG_KTE)<<"keypress in commandline: We have a command! "<<m_command<<". text is '"<<text()<<"'";
+                    // sonicDebug()<<"keypress in commandline: We have a command! "<<m_command<<". text is '"<<text()<<"'";
                     // if the typed character is ":",
                     // we try if the command has flag completions
                     m_cmdend = cursorpos;
-                    // qCDebug(LOG_KTE)<<"keypress in commandline: Set m_cmdend to "<<m_cmdend;
+                    // sonicDebug()<<"keypress in commandline: Set m_cmdend to "<<m_cmdend;
                 } else {
                     m_cmdend = 0;
                 }
             }
         } else { // since cursor is inside the command name, we reconsider it
-            // qCDebug(LOG_KTE) << "keypress in commandline: \\W -- text is " << text();
+            // sonicDebug() << "keypress in commandline: \\W -- text is " << text();
             m_command = KateCmd::self()->queryCommand(text().trimmed());
             if (m_command) {
-                // qCDebug(LOG_KTE)<<"keypress in commandline: We have a command! "<<m_command;
+                // sonicDebug()<<"keypress in commandline: We have a command! "<<m_command;
                 QString t = text();
                 m_cmdend = 0;
                 bool b = false;
@@ -1436,7 +1436,7 @@ void KateCmdLineEdit::keyPressEvent(QKeyEvent *ev)
 
                 if (c == QLatin1Char(':') && cursorpos == m_cmdend) {
                     // check if this command wants to complete flags
-                    // qCDebug(LOG_KTE)<<"keypress in commandline: Checking if flag completion is desired!";
+                    // sonicDebug()<<"keypress in commandline: Checking if flag completion is desired!";
                 }
             } else {
                 // clean up if needed
@@ -1456,7 +1456,7 @@ void KateCmdLineEdit::keyPressEvent(QKeyEvent *ev)
             if (cmpl) {
                 // We need to prepend the current command name + flag string
                 // when completion is done
-                // qCDebug(LOG_KTE)<<"keypress in commandline: Setting completion object!";
+                // sonicDebug()<<"keypress in commandline: Setting completion object!";
 
                 setCompletionObject(cmpl);
             }
@@ -2367,7 +2367,7 @@ void KateIconBorder::highlightFolding()
         // When next line is not visible we have a folded range, only then we want a preview!
         showPreview = !m_view->textFolding().isLineVisible(newRange.start().line() + 1);
 
-        // qCDebug(LOG_KTE) << "new folding hl-range:" << newRange;
+        // sonicDebug() << "new folding hl-range:" << newRange;
         m_foldingRange = m_doc->newMovingRange(newRange, KTextEditor::MovingRange::ExpandRight);
         KTextEditor::Attribute::Ptr attr(new KTextEditor::Attribute());
 

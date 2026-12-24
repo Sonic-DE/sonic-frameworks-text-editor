@@ -10,7 +10,7 @@
 #include <ktexteditor/codecompletionmodel.h>
 
 #include "katecompletionmodel.h"
-#include "katepartdebug.h"
+#include <Sonic/Logging/Log>
 
 #include <QApplication>
 #include <QPainter>
@@ -117,7 +117,7 @@ static QList<QTextLayout::FormatRange> highlightingFromVariantList(const QList<Q
 
     for (int i = 0; i + 2 < customHighlights.count(); i += 3) {
         if (!customHighlights[i].canConvert<int>() || !customHighlights[i + 1].canConvert<int>() || !customHighlights[i + 2].canConvert<QTextFormat>()) {
-            qCWarning(LOG_KTE) << "Unable to convert triple to custom formatting.";
+            sonicWarning() << "Unable to convert triple to custom formatting.";
             continue;
         }
 
@@ -127,7 +127,7 @@ static QList<QTextLayout::FormatRange> highlightingFromVariantList(const QList<Q
         format.format = customHighlights[i + 2].value<QTextFormat>().toCharFormat();
 
         if (!format.format.isValid()) {
-            qCWarning(LOG_KTE) << "Format is not valid";
+            sonicWarning() << "Format is not valid";
         }
 
         ret << format;

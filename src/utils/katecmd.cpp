@@ -7,8 +7,8 @@
 #include "katecmd.h"
 #include "kateglobal.h"
 
-#include "katepartdebug.h"
 #include <KCompletionMatches>
+#include <Sonic/Logging/Log>
 
 #include <ktexteditor/command.h>
 
@@ -28,14 +28,14 @@ bool KateCmd::registerCommand(KTextEditor::Command *cmd)
 
     for (int z = 0; z < l.count(); z++) {
         if (m_dict.contains(l[z])) {
-            qCDebug(LOG_KTE) << "Command already registered: " << l[z] << ". Aborting.";
+            sonicDebug() << "Command already registered: " << l[z] << ". Aborting.";
             return false;
         }
     }
 
     for (int z = 0; z < l.count(); z++) {
         m_dict.insert(l[z], cmd);
-        // qCDebug(LOG_KTE)<<"Inserted command:"<<l[z];
+        // sonicDebug()<<"Inserted command:"<<l[z];
     }
 
     m_cmds += l;
@@ -59,7 +59,7 @@ bool KateCmd::unregisterCommand(KTextEditor::Command *cmd)
     for (QStringList::Iterator it1 = l.begin(); it1 != l.end(); ++it1) {
         m_dict.remove(*it1);
         m_cmdCompletion.removeItem(*it1);
-        // qCDebug(LOG_KTE)<<"Removed command:"<<*it1;
+        // sonicDebug()<<"Removed command:"<<*it1;
     }
 
     return true;

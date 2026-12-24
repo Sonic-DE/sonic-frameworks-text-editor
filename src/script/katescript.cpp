@@ -9,12 +9,12 @@
 
 #include "katescript.h"
 
-#include "katepartdebug.h"
 #include "katescriptdocument.h"
 #include "katescripteditor.h"
 #include "katescripthelpers.h"
 #include "katescriptview.h"
 #include "kateview.h"
+#include <Sonic/Logging/Log>
 
 #include <KLocalizedString>
 #include <iostream>
@@ -185,7 +185,7 @@ bool KateScript::load()
 QJSValue KateScript::evaluate(const QString &program, const FieldMap &env)
 {
     if (!load()) {
-        qCWarning(LOG_KTE) << "load of script failed:" << program;
+        sonicWarning() << "load of script failed:" << program;
         return QJSValue();
     }
 
@@ -254,7 +254,7 @@ QJSValue KateScript::evaluate(const QString &program, const FieldMap &env)
     if (programFunction.isCallable()) {
         result = programFunction.call(paramValues);
     } else {
-        qCWarning(LOG_KTE) << "Error evaluating script: " << programWithContext;
+        sonicWarning() << "Error evaluating script: " << programWithContext;
         result = QStringLiteral("Bug: unable to evaluate script");
     }
 
@@ -267,7 +267,7 @@ QJSValue KateScript::evaluate(const QString &program, const FieldMap &env)
             }
         }
 
-        qCWarning(LOG_KTE) << "Error evaluating script: " << result.toString();
+        sonicWarning() << "Error evaluating script: " << result.toString();
     }
 
     // Reset the 'fields' map to clean up the global object

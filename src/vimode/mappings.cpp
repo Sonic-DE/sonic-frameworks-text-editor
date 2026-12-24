@@ -4,8 +4,8 @@
     SPDX-License-Identifier: LGPL-2.0-or-later
 */
 
-#include "katepartdebug.h"
 #include "kateviinputmode.h"
+#include <Sonic/Logging/Log>
 #include <vimode/emulatedcommandbar/emulatedcommandbar.h>
 #include <vimode/inputmodemanager.h>
 #include <vimode/keyparser.h>
@@ -72,7 +72,7 @@ void Mappings::readMappings(const KConfigGroup &config, const QString &mappingMo
             add(mappingMode, keys.at(i), mappings.at(i), recursion);
         }
     } else {
-        qCDebug(LOG_KTE) << "Error when reading mappings from " << mappingModeName << " config: number of keys != number of values";
+        sonicDebug() << "Error when reading mappings from " << mappingModeName << " config: number of keys != number of values";
     }
 }
 

@@ -19,8 +19,8 @@
 #include "kateglobal.h"
 #include "katehighlight.h"
 #include "kateindentscript.h"
-#include "katepartdebug.h"
 #include "katescriptmanager.h"
+#include <Sonic/Logging/Log>
 
 #include <KLocalizedString>
 
@@ -330,11 +330,11 @@ void KateAutoIndent::setMode(const QString &name)
             m_mode = name;
             return;
         } else {
-            qCWarning(LOG_KTE) << "mode" << name << "requires a different highlight style: highlighting" << doc->highlight()->name() << "with style"
-                               << doc->highlight()->style() << "but script requires" << script->indentHeader().requiredStyle();
+            sonicWarning() << "mode" << name << "requires a different highlight style: highlighting" << doc->highlight()->name() << "with style"
+                           << doc->highlight()->style() << "but script requires" << script->indentHeader().requiredStyle();
         }
     } else {
-        qCWarning(LOG_KTE) << "mode" << name << "does not exist";
+        sonicWarning() << "mode" << name << "does not exist";
     }
 
     // Fall back to normal
@@ -345,8 +345,8 @@ void KateAutoIndent::checkRequiredStyle()
 {
     if (m_script) {
         if (!isStyleProvided(m_script, doc->highlight())) {
-            qCDebug(LOG_KTE) << "mode" << m_mode << "requires a different highlight style: highlighting" << doc->highlight()->name() << "with style"
-                             << doc->highlight()->style() << "but script requires" << m_script->indentHeader().requiredStyle();
+            sonicDebug() << "mode" << m_mode << "requires a different highlight style: highlighting" << doc->highlight()->name() << "with style"
+                         << doc->highlight()->style() << "but script requires" << m_script->indentHeader().requiredStyle();
             doc->config()->setIndentationMode(MODE_NORMAL());
         }
     }

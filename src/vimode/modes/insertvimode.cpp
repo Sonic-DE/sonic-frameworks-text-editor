@@ -11,11 +11,11 @@
 #include "kateconfig.h"
 #include "katedocument.h"
 #include "kateglobal.h"
-#include "katepartdebug.h"
 #include "katerenderer.h"
 #include "kateview.h"
 #include "kateviewinternal.h"
 #include "kateviinputmode.h"
+#include <Sonic/Logging/Log>
 #include <vimode/completionrecorder.h>
 #include <vimode/completionreplayer.h>
 #include <vimode/emulatedcommandbar/emulatedcommandbar.h>
@@ -542,7 +542,7 @@ void InsertViMode::setBlockAppendMode(Range blockRange, BlockInsert b)
             m_eolPos = doc()->lineLength(m_blockRange.startLine);
         }
     } else {
-        qCDebug(LOG_KTE) << "cursor moved. ignoring block append/prepend";
+        sonicDebug() << "cursor moved. ignoring block append/prepend";
     }
 }
 

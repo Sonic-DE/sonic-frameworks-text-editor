@@ -18,6 +18,11 @@
 
 #include <QTest>
 
+#include <Sonic/Logging/Log>
+
+// The shared script test code logs
+SONIC_LOGGING_COMPONENT("org.sonicde.frameworks.texteditor.tests.indent")
+
 QTEST_MAIN(IndentTest)
 
 #define FAILURE(test, comment) Failure((test), (comment))

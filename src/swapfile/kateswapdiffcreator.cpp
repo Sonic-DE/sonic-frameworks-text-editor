@@ -5,8 +5,8 @@
 */
 #include "kateswapdiffcreator.h"
 #include "katedocument.h"
-#include "katepartdebug.h"
 #include "kateswapfile.h"
+#include <Sonic/Logging/Log>
 #include <ktexteditor/view.h>
 
 #include <KIO/JobUiDelegateFactory>
@@ -33,7 +33,7 @@ void SwapDiffCreator::viewDiff()
 
     QFile swp(path);
     if (!swp.open(QIODevice::ReadOnly)) {
-        qCWarning(LOG_KTE) << "Can't open swap file";
+        sonicWarning() << "Can't open swap file";
         return;
     }
 
@@ -43,7 +43,7 @@ void SwapDiffCreator::viewDiff()
     m_diffFile.setFileTemplate(QDir::temp().filePath(QStringLiteral("katepart_XXXXXX.diff")));
 
     if (!m_originalFile.open() || !m_recoveredFile.open() || !m_diffFile.open()) {
-        qCWarning(LOG_KTE) << "Can't open temporary files needed for diffing";
+        sonicWarning() << "Can't open temporary files needed for diffing";
         return;
     }
 

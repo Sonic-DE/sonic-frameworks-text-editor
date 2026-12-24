@@ -35,6 +35,8 @@
 #include <QSpinBox>
 #include <QString>
 
+#include <Sonic/Logging/Log>
+
 // END
 
 /// amount of lines to scan backwards and forwards
@@ -335,7 +337,7 @@ void KateWordCompletionView::completeForwards()
 // Pop up the editors completion list if applicable
 void KateWordCompletionView::popupCompletionList()
 {
-    qCDebug(LOG_KTE) << "entered ...";
+    sonicDebug() << "entered ...";
     KTextEditor::Range r = range();
 
     if (m_view->isCompletionActive()) {
@@ -344,7 +346,7 @@ void KateWordCompletionView::popupCompletionList()
 
     m_dWCompletionModel->saveMatches(m_view, r);
 
-    qCDebug(LOG_KTE) << "after save matches ...";
+    sonicDebug() << "after save matches ...";
 
     if (!m_dWCompletionModel->rowCount(QModelIndex())) {
         return;
@@ -388,7 +390,7 @@ void KateWordCompletionView::complete(bool fw)
     KTextEditor::Document *doc = m_view->document();
 
     if (d->dcRange.isValid()) {
-        // qCDebug(LOG_KTE)<<"CONTINUE "<<d->dcRange;
+        // sonicDebug()<<"CONTINUE "<<d->dcRange;
         // this is a repeated activation
 
         // if we are back to where we started, reset.
@@ -412,7 +414,7 @@ void KateWordCompletionView::complete(bool fw)
 
         d->directionalPos += inc;
     } else { // new completion, reset all
-        // qCDebug(LOG_KTE)<<"RESET FOR NEW";
+        // sonicDebug()<<"RESET FOR NEW";
         d->dcRange = r;
         d->liRange->setRange(KTextEditor::Range::invalid());
         d->dcCursor = r.start();
@@ -428,12 +430,12 @@ void KateWordCompletionView::complete(bool fw)
     QString ln = doc->line(d->dcCursor.line());
 
     while (true) {
-        // qCDebug(LOG_KTE)<<"SEARCHING FOR "<<wordRegEx.pattern()<<" "<<ln<<" at "<<d->dcCursor;
+        // sonicDebug()<<"SEARCHING FOR "<<wordRegEx.pattern()<<" "<<ln<<" at "<<d->dcCursor;
         QRegularExpressionMatch match;
         pos = fw ? ln.indexOf(wordRegEx, d->dcCursor.column(), &match) : ln.lastIndexOf(wordRegEx, d->dcCursor.column(), &match);
 
         if (match.hasMatch()) { // we matched a word
-            // qCDebug(LOG_KTE)<<"USABLE MATCH";
+            // sonicDebug()<<"USABLE MATCH";
             const QStringView m = match.capturedView(1);
             if (m != doc->text(*d->liRange) && (d->dcCursor.line() != d->dcRange.start().line() || pos != d->dcRange.start().column())) {
                 // we got good a match! replace text and return.
@@ -453,7 +455,7 @@ void KateWordCompletionView::complete(bool fw)
 
             // equal to last one, continue
             else {
-                // qCDebug(LOG_KTE)<<"SKIPPING, EQUAL MATCH";
+                // sonicDebug()<<"SKIPPING, EQUAL MATCH";
                 d->dcCursor.setColumn(pos); // for next try
 
                 if (fw) {
@@ -479,7 +481,7 @@ void KateWordCompletionView::complete(bool fw)
         }
 
         else { // no match
-            // qCDebug(LOG_KTE)<<"NO MATCH";
+            // sonicDebug()<<"NO MATCH";
             if ((!fw && d->dcCursor.line() == 0) || (fw && d->dcCursor.line() >= doc->lines())) {
                 return;
             }

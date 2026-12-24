@@ -211,16 +211,6 @@ if(HAVE_KAUTH)
     set(ktexteditor_LIB_SRCS ${ktexteditor_LIB_SRCS} buffer/katesecuretextbuffer.cpp)
 endif()
 
-ecm_qt_declare_logging_category(ktexteditor_LIB_SRCS
-    HEADER katepartdebug.h
-    IDENTIFIER LOG_KTE
-    CATEGORY_NAME kf.texteditor
-    OLD_CATEGORY_NAMES org.kde.ktexteditor
-    DESCRIPTION "ktexteditor lib"
-    EXPORT KTEXTEDITOR
-)
-
-
 ki18n_wrap_ui(ktexteditor_LIB_SRCS
 dialogs/textareaappearanceconfigwidget.ui
 dialogs/bordersappearanceconfigwidget.ui
@@ -320,6 +310,7 @@ PRIVATE
   KF6::Codecs
   KF6::KIOWidgets
   KF6::ColorScheme
+  Sonic::Logging
   ${KTEXTEDITOR_OPTIONAL_LIBS}
 )
 
@@ -356,6 +347,7 @@ add_executable(ktexteditor_script_tester
 target_link_libraries(ktexteditor_script_tester
     Qt6::Qml
     KF6TextEditor
+    Sonic::Logging
 )
 set_property(TARGET ktexteditor_script_tester PROPERTY OUTPUT_NAME ktexteditor-script-tester6)
 install(TARGETS ktexteditor_script_tester ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
@@ -400,12 +392,6 @@ endif()
 
 # add part
 add_subdirectory(part)
-
-ecm_qt_install_logging_categories(
-    EXPORT KTEXTEDITOR
-    FILE ktexteditor.categories
-    DESTINATION ${KDE_INSTALL_LOGGINGCATEGORIESDIR}
-)
 
 ecm_generate_qdoc(KF6TextEditor ktexteditor.qdocconf)
 

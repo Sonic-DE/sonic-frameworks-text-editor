@@ -25,7 +25,6 @@
 #include "katehighlight.h"
 #include "katelayoutcache.h"
 #include "katemessagewidget.h"
-#include "katepartdebug.h"
 #include "katerenderer.h"
 #include "katetextanimation.h"
 #include "katetextline.h"
@@ -34,6 +33,7 @@
 #include "kateviewaccessible.h"
 #include "kateviewhelpers.h"
 #include "spellcheck/spellingmenu.h"
+#include <Sonic/Logging/Log>
 
 #include <KCursor>
 #include <KSyntaxHighlighting/FoldingRegion>
@@ -698,10 +698,10 @@ void KateViewInternal::updateView(bool changed, int viewLinesScrolled)
  */
 void KateViewInternal::makeVisible(const KTextEditor::Cursor c, int endCol, bool force, bool center, bool calledExternally)
 {
-    // qCDebug(LOG_KTE) << "MakeVisible start " << startPos() << " end " << endPos() << " -> request: " << c;// , new start [" << scroll.line << "," <<
+    // sonicDebug() << "MakeVisible start " << startPos() << " end " << endPos() << " -> request: " << c;// , new start [" << scroll.line << "," <<
     // scroll.col << "] lines " << (linesDisplayed() - 1) << " height " << height(); if the line is in a folded region, unfold all the way up if (
     // doc()->foldingTree()->findNodeForLine( c.line )->visible )
-    //  qCDebug(LOG_KTE)<<"line ("<<c.line<<") should be visible";
+    //  sonicDebug()<<"line ("<<c.line<<") should be visible";
 
     const int lnDisp = linesDisplayed();
     const int viewLine = cache()->displayViewLine(c, true);
@@ -753,7 +753,7 @@ void KateViewInternal::makeVisible(const KTextEditor::Cursor c, int endCol, bool
 
 void KateViewInternal::slotRegionVisibilityChanged()
 {
-    qCDebug(LOG_KTE);
+    sonicDebug();
 
     // ensure the layout cache is ok for the updateCursor calls below
     // without the updateView() the view will jump to the bottom on hiding blocks after
@@ -792,7 +792,7 @@ void KateViewInternal::slotRegionVisibilityChanged()
 
 void KateViewInternal::slotRegionBeginEndAddedRemoved(unsigned int)
 {
-    qCDebug(LOG_KTE);
+    sonicDebug();
     // FIXME: performance problem
     m_leftBorder->update();
 }
@@ -858,7 +858,7 @@ QPoint KateViewInternal::cursorToCoordinate(const KTextEditor::Cursor cursor, bo
         }
     }
     //  else
-    //    qCDebug(LOG_KTE) << "Invalid Layout";
+    //    sonicDebug() << "Invalid Layout";
 
     if (includeBorder) {
         x += m_leftBorder->width();
@@ -999,7 +999,7 @@ public:
     {
         KateLineLayout *thisLine = m_vi->cache()->line(line());
         if (!thisLine || !thisLine->isValid()) {
-            qCWarning(LOG_KTE) << "Did not retrieve valid layout for line " << line();
+            sonicWarning() << "Did not retrieve valid layout for line " << line();
             return *this;
         }
         const int lineLength = m_vi->doc()->lineLength(thisLine->line());
@@ -1053,7 +1053,7 @@ public:
     {
         KateLineLayout *thisLine = m_vi->cache()->line(line());
         if (!thisLine || !thisLine->isValid()) {
-            qCWarning(LOG_KTE) << "Did not retrieve a valid layout for line " << line();
+            sonicWarning() << "Did not retrieve a valid layout for line " << line();
             return *this;
         }
 
@@ -1196,7 +1196,7 @@ public:
     {
         KateLineLayout *thisLine = m_vi->cache()->line(line());
         if (!thisLine || !thisLine->isValid()) {
-            qCWarning(LOG_KTE) << "Did not retrieve valid layout for line " << line();
+            sonicWarning() << "Did not retrieve valid layout for line " << line();
             return *this;
         }
 
@@ -2232,14 +2232,14 @@ void KateViewInternal::updateSecondarySelection(int cursorIdx, KTextEditor::Curs
 
     auto &secondaryCursors = view()->m_secondaryCursors;
     if (secondaryCursors.empty()) {
-        qWarning() << "Invalid updateSecondarySelection with no secondaryCursors";
+        sonicWarning() << "Invalid updateSecondarySelection with no secondaryCursors";
         return;
     }
     Q_ASSERT(secondaryCursors.size() > (size_t)cursorIdx);
 
     auto &cursor = secondaryCursors[cursorIdx];
     if (cursor.cursor() != newPos) {
-        qWarning() << "Unexpected different cursor at cursorIdx" << cursorIdx << "found" << cursor.cursor() << "looking for: " << newPos;
+        sonicWarning() << "Unexpected different cursor at cursorIdx" << cursorIdx << "found" << cursor.cursor() << "looking for: " << newPos;
         return;
     }
 
@@ -2678,8 +2678,8 @@ void KateViewInternal::updateCursor(const KTextEditor::Cursor newCursor, bool fo
         m_preservedX = renderer()->cursorToX(cache()->textLayout(m_cursor), m_cursor, !view()->wrapCursor());
     }
 
-    // qCDebug(LOG_KTE) << "m_preservedX: " << m_preservedX << " (was "<< oldmaxx << "), m_cursorX: " << m_cursorX;
-    // qCDebug(LOG_KTE) << "Cursor now located at real " << cursor.line << "," << cursor.col << ", virtual " << m_displayCursor.line << ", " <<
+    // sonicDebug() << "m_preservedX: " << m_preservedX << " (was "<< oldmaxx << "), m_cursorX: " << m_cursorX;
+    // sonicDebug() << "Cursor now located at real " << cursor.line << "," << cursor.col << ", virtual " << m_displayCursor.line << ", " <<
     // m_displayCursor.col << "; Top is " << startLine() << ", " << startPos().col;
 
     cursorMoved();
@@ -2795,7 +2795,7 @@ bool KateViewInternal::tagLines(KTextEditor::Cursor start, KTextEditor::Cursor e
     if (realCursors) {
         cache()->relayoutLines(start.line(), end.line());
 
-        // qCDebug(LOG_KTE)<<"realLines is true";
+        // sonicDebug()<<"realLines is true";
         start = toVirtualCursor(start);
         end = toVirtualCursor(end);
 
@@ -2804,19 +2804,19 @@ bool KateViewInternal::tagLines(KTextEditor::Cursor start, KTextEditor::Cursor e
     }
 
     if (end.line() < startLine()) {
-        // qCDebug(LOG_KTE)<<"end<startLine";
+        // sonicDebug()<<"end<startLine";
         return false;
     }
     // Used to be > endLine(), but cache may not be valid when checking, so use a
     // less optimal but still adequate approximation (potential overestimation but minimal performance difference)
     if (start.line() > startLine() + cache()->viewCacheLineCount()) {
-        // qCDebug(LOG_KTE)<<"start> endLine"<<start<<" "<<(endLine());
+        // sonicDebug()<<"start> endLine"<<start<<" "<<(endLine());
         return false;
     }
 
     cache()->updateViewCache(startPos());
 
-    // qCDebug(LOG_KTE) << "tagLines( [" << start << "], [" << end << "] )";
+    // sonicDebug() << "tagLines( [" << start << "], [" << end << "] )";
 
     bool ret = false;
 
@@ -2826,7 +2826,7 @@ bool KateViewInternal::tagLines(KTextEditor::Cursor start, KTextEditor::Cursor e
             && (line.virtualLine() < end.line() || (line.virtualLine() == end.line() && (line.startCol() <= end.column() || end.column() == -1)))) {
             ret = true;
             break;
-            // qCDebug(LOG_KTE) << "Tagged line " << line.line();
+            // sonicDebug() << "Tagged line " << line.line();
         }
     }
 
@@ -3011,17 +3011,17 @@ bool KateViewInternal::eventFilter(QObject *obj, QEvent *e)
             if (view()->isCompletionActive()) {
                 view()->abortCompletion();
                 k->accept();
-                // qCDebug(LOG_KTE) << obj << "shortcut override" << k->key() << "aborting completion";
+                // sonicDebug() << obj << "shortcut override" << k->key() << "aborting completion";
                 return true;
             } else if (view()->bottomViewBar()->barWidgetVisible()) {
                 view()->bottomViewBar()->hideCurrentBarWidget();
                 k->accept();
-                // qCDebug(LOG_KTE) << obj << "shortcut override" << k->key() << "closing view bar";
+                // sonicDebug() << obj << "shortcut override" << k->key() << "closing view bar";
                 return true;
             } else if (!view()->config()->persistentSelection() && view()->selection()) {
                 m_currentInputMode->clearSelection();
                 k->accept();
-                // qCDebug(LOG_KTE) << obj << "shortcut override" << k->key() << "clearing selection";
+                // sonicDebug() << obj << "shortcut override" << k->key() << "clearing selection";
                 return true;
             }
         }
@@ -3055,12 +3055,12 @@ bool KateViewInternal::eventFilter(QObject *obj, QEvent *e)
         if (obj == this && (!k->modifiers() || k->modifiers() == Qt::ShiftModifier)) {
             keyPressEvent(k);
             if (k->isAccepted()) {
-                // qCDebug(LOG_KTE) << obj << "shortcut override" << k->key() << "using keystroke";
+                // sonicDebug() << obj << "shortcut override" << k->key() << "using keystroke";
                 return true;
             }
         }
 
-        // qCDebug(LOG_KTE) << obj << "shortcut override" << k->key() << "ignoring";
+        // sonicDebug() << obj << "shortcut override" << k->key() << "ignoring";
     } break;
 
     case QEvent::DragMove: {
@@ -3795,7 +3795,7 @@ void KateViewInternal::updateDirty()
 
     if (!updateRegion.isEmpty()) {
         if (debugPainting) {
-            qCDebug(LOG_KTE) << "Update dirty region " << updateRegion;
+            sonicDebug() << "Update dirty region " << updateRegion;
         }
         update(updateRegion);
     }
@@ -3812,7 +3812,7 @@ void KateViewInternal::hideEvent(QHideEvent *e)
 void KateViewInternal::paintEvent(QPaintEvent *e)
 {
     if (debugPainting) {
-        qCDebug(LOG_KTE) << "GOT PAINT EVENT: Region" << e->region();
+        sonicDebug() << "GOT PAINT EVENT: Region" << e->region();
     }
 
     const QRect &unionRect = e->rect();
@@ -4023,7 +4023,7 @@ void KateViewInternal::textHintTimeout()
     }
 
     if (!textHints.isEmpty()) {
-        qCDebug(LOG_KTE) << "Hint text: " << textHints;
+        sonicDebug() << "Hint text: " << textHints;
         QString hint;
         for (const QString &str : std::as_const(textHints)) {
             hint += QStringLiteral("<p>%1</p>").arg(str);
@@ -4679,7 +4679,7 @@ void KateViewInternal::inputMethodEvent(QInputMethodEvent *e)
         return;
     }
 
-    // qCDebug(LOG_KTE) << "Event: cursor" << m_cursor << "commit" << e->commitString() << "preedit" << e->preeditString() << "replacement start" <<
+    // sonicDebug() << "Event: cursor" << m_cursor << "commit" << e->commitString() << "preedit" << e->preeditString() << "replacement start" <<
     // e->replacementStart() << "length" << e->replacementLength();
 
     if (!m_imPreeditRange) {

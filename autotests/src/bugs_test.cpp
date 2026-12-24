@@ -19,6 +19,10 @@
 
 #include "testutils.h"
 
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.frameworks.texteditor.tests.bugs")
+
 QTEST_MAIN(BugTest)
 
 using namespace KTextEditor;
@@ -160,7 +164,7 @@ void BugTest::bug313759TryCrash()
     doc->editStart();
 
     // evaluate test-script
-    qDebug() << "attempting crash by moving lines w/ otf spell checking enabled";
+    sonicDebug() << "attempting crash by moving lines w/ otf spell checking enabled";
     QFile sourceFile(QLatin1String(TEST_DATA_DIR "bug313759.js"));
     QVERIFY(sourceFile.open(QFile::ReadOnly));
     QTextStream stream(&sourceFile);
@@ -171,7 +175,7 @@ void BugTest::bug313759TryCrash()
     QVERIFY2(!result.isError(), result.toString().toUtf8().constData());
 
     doc->editEnd();
-    qDebug() << "PASS (no crash)";
+    sonicDebug() << "PASS (no crash)";
 }
 
 void BugTest::bug313769TryCrash()

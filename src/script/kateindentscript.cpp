@@ -10,6 +10,8 @@
 #include <QJSEngine>
 #include <QJSValue>
 
+#include <Sonic/Logging/Log>
+
 KateIndentScript::KateIndentScript(const QString &url, const KateIndentScriptHeader &header)
     : KateScript(url)
     , m_indentHeader(header)
@@ -35,7 +37,7 @@ const QString &KateIndentScript::triggerCharacters()
         m_triggerCharacters = triggerCharacters.toString();
     }
 
-    // qCDebug(LOG_KTE) << "trigger chars: '" << m_triggerCharacters << "'";
+    // sonicDebug() << "trigger chars: '" << m_triggerCharacters << "'";
 
     return m_triggerCharacters;
 }

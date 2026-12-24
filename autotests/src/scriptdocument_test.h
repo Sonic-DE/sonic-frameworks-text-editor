@@ -45,9 +45,6 @@ private:
     KTextEditor::DocumentPrivate *m_doc = nullptr;
     KTextEditor::View *m_view = nullptr;
     KateScriptDocument *m_scriptDoc = nullptr;
-
-public:
-    static QtMessageHandler s_msgHandler;
 };
 
 #endif

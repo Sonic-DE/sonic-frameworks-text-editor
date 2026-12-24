@@ -22,6 +22,10 @@
 #include <QMainWindow>
 #include <QTest>
 
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.frameworks.texteditor.tests.vimode.keys")
+
 using namespace KTextEditor;
 using KateVi::KeyParser;
 using KateVi::Mappings;
@@ -723,7 +727,7 @@ void KeysTest::AltGr()
     QApplication::postEvent(kate_view->focusProxy(), altGrDown);
     QApplication::sendPostedEvents();
     QKeyEvent *altGrAndUGrave = new QKeyEvent(QEvent::KeyPress, Qt::Key_Ugrave, Qt::ShiftModifier | ALTGR_MODIFIER, ugrave);
-    qDebug() << QStringLiteral("%1").arg(static_cast<int>(altGrAndUGrave->modifiers()), 10, 16);
+    sonicDebug() << QStringLiteral("%1").arg(static_cast<int>(altGrAndUGrave->modifiers()), 10, 16);
     QApplication::postEvent(kate_view->focusProxy(), altGrAndUGrave);
     QApplication::sendPostedEvents();
     altGrUp = new QKeyEvent(QEvent::KeyRelease, Qt::Key_AltGr, Qt::NoModifier);
@@ -1550,7 +1554,7 @@ void KeysTest::MacroTests()
         TestPressKey(QStringLiteral("qqicompletionM\\ctrl- \\enter\\ctrl-c"));
         TestPressKey(QStringLiteral("a completionRep\\ctrl- \\enter\\ctrl-c"));
         TestPressKey(QStringLiteral(".q"));
-        qDebug() << "text: " << kate_document->text();
+        sonicDebug() << "text: " << kate_document->text();
         kate_document->clear();
         TestPressKey(QStringLiteral("gg@q"));
         FinishTest("completionMacro completionRepeatLastChange completionRepeatLastChange");

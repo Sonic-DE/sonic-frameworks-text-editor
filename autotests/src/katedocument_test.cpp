@@ -33,6 +33,10 @@
 #include <memory>
 #include <stdio.h>
 
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.frameworks.texteditor.tests.document")
+
 /// TODO: is there a FindValgrind cmake command we could use to
 ///      define this automatically?
 // comment this out and run the test case with:
@@ -684,7 +688,7 @@ void KateDocumentTest::testSearch()
         }
 
         auto result = pattern.match(textToMatch, 0, QRegularExpression::PartialPreferFirstMatch);
-        qDebug() << "match" << result.hasMatch() << result.hasPartialMatch() << result.capturedStart() << result.capturedLength();
+        sonicDebug() << "match" << result.hasMatch() << result.hasPartialMatch() << result.capturedStart() << result.capturedLength();
 
         if (result.hasMatch()) {
             printf("found stuff starting in line %d\n", matchStartLine);

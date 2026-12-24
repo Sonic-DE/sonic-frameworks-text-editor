@@ -16,6 +16,10 @@
 
 #include <QStandardPaths>
 
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.frameworks.texteditor.tests.textbuffer")
+
 QTEST_MAIN(KateTextBufferTest)
 
 KateTextBufferTest::KateTextBufferTest()
@@ -664,7 +668,7 @@ void KateTextBufferTest::saveFileWithElevatedPrivileges()
     buffer.startEditing();
     buffer.insertText(KTextEditor::Cursor(0, 0), QStringLiteral("ABC"));
     buffer.finishEditing();
-    qDebug() << buffer.text();
+    sonicDebug() << buffer.text();
     buffer.save(file_path);
 
     QVERIFY(f.open(QIODevice::ReadOnly));

@@ -12,11 +12,11 @@
 #include "katebuffer.h"
 #include "katedocument.h"
 #include "katehighlight.h"
-#include "katepartdebug.h"
 #include "katerenderer.h"
 #include "katetextfolding.h"
 #include "katetextlayout.h"
 #include "kateview.h"
+#include <Sonic/Logging/Log>
 
 #include <KLocalizedString>
 #include <KUser>
@@ -197,7 +197,7 @@ void PrintPainter::paint(QPrinter *printer) const
         }
 
         if (pageStarted) {
-            qCDebug(LOG_KTE) << "Starting new page," << lineCount << "lines up to now.";
+            sonicDebug() << "Starting new page," << lineCount << "lines up to now.";
             paintNewPage(painter, currentPage, y, pl);
             pageStarted = false;
             painter.translate(pl.xstart, y);
@@ -359,7 +359,7 @@ void PrintPainter::configure(const QPrinter *printer, PageLayout &pl) const
     // it is possible to calculate the total number of pages
     // if needed, that is if any header/footer tag contains "%P".
     if (!pl.headerTagList.filter(QStringLiteral("%P")).isEmpty() || !pl.footerTagList.filter(QStringLiteral("%P")).isEmpty()) {
-        qCDebug(LOG_KTE) << "'%P' found! calculating number of pages...";
+        sonicDebug() << "'%P' found! calculating number of pages...";
 
         // calculate total layouted lines in the document
         int totalLines = 0;

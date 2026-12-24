@@ -5,10 +5,11 @@
 */
 #include "documentation_tip.h"
 
-#include <QDebug>
 #include <QDesktopServices>
 #include <QHBoxLayout>
 #include <QUrl>
+
+#include <Sonic/Logging/Log>
 
 // Qt's own guess takes plain text that only mentions a tag for HTML
 static bool isHtmlDocument(const QString& s)
@@ -95,7 +96,7 @@ void DocTip::updatePosition(QWidget *completionWidget)
 {
     auto parent = parentWidget();
     if (!parent) {
-        qWarning() << Q_FUNC_INFO << "Unexpected null parent!";
+        sonicWarning() << Q_FUNC_INFO << "Unexpected null parent!";
         return;
     }
 

@@ -6,7 +6,7 @@
 
 #include "prefixstore.h"
 
-#include "katepartdebug.h"
+#include <Sonic/Logging/Log>
 
 void KatePrefixStore::addPrefix(const QString &prefix)
 {
@@ -84,10 +84,10 @@ void KatePrefixStore::dump()
     for (unsigned long long i = 0; i < m_lastAssignedState; ++i) {
         CharToOccurrenceStateHash &hash = m_transitionFunction[i];
         for (CharToOccurrenceStateHash::iterator it = hash.begin(); it != hash.end(); ++it) {
-            qCDebug(LOG_KTE) << i << "x" << QChar(it.key()) << "->" << it.value().occurrences << "x" << it.value().state;
+            sonicDebug() << i << "x" << QChar(it.key()) << "->" << it.value().occurrences << "x" << it.value().state;
         }
     }
-    qCDebug(LOG_KTE) << "Accepting states" << m_acceptingStates;
+    sonicDebug() << "Accepting states" << m_acceptingStates;
 }
 
 QString KatePrefixStore::findPrefix(const QString &s, int start) const
@@ -147,7 +147,7 @@ int KatePrefixStore::computeLongestPrefixLength()
 {
     int toReturn = 0;
     for (QSet<QString>::const_iterator i = m_prefixSet.cbegin(); i != m_prefixSet.cend(); ++i) {
-        qCDebug(LOG_KTE) << "length" << (*i).length();
+        sonicDebug() << "length" << (*i).length();
         toReturn = qMax(toReturn, (*i).length());
     }
     return toReturn;

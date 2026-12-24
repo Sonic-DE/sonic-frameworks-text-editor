@@ -43,9 +43,6 @@ private Q_SLOTS:
 private:
     KTextEditor::DocumentPrivate *m_doc = nullptr;
     KatePlainTextSearch *m_search = nullptr;
-
-public:
-    static QtMessageHandler s_msgHandler;
 };
 
 #endif
