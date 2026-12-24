@@ -3647,6 +3647,12 @@ msgstr[1] "S'han fet %1 substitucions"
 
 #: search/katesearchbar.cpp:300
 #, kde-format
+msgctxt "shown after the number of matches or replacements"
+msgid "Too many to highlight."
+msgstr "N'hi ha massa per a ressaltar-les."
+
+#: search/katesearchbar.cpp
+#, kde-format
 msgctxt "short translation"
 msgid "1 match found"
 msgid_plural "%1 matches found"

@@ -3494,11 +3494,17 @@ msgstr[1] "બદલો (&R)"
 #: search/katesearchbar.cpp:300
 #, fuzzy, kde-format
 #| msgid "Not found"
+msgctxt "shown after the number of matches or replacements"
+msgid "Too many to highlight."
+msgstr "હાઇલાઇટ કરવા માટે ઘણા બધા."
+
+#: search/katesearchbar.cpp
+#, kde-format
 msgctxt "short translation"
 msgid "1 match found"
 msgid_plural "%1 matches found"
-msgstr[0] "મળ્યું નહી"
-msgstr[1] "મળ્યું નહી"
+msgstr[0] "%1 મેળ મળ્યો"
+msgstr[1] "%1 મેળ મળ્યા"
 
 #: search/katesearchbar.cpp:374
 #, kde-format

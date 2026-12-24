@@ -3435,6 +3435,12 @@ msgstr[0] "%1 ئى ئالماشتۇرۇلدى"
 
 #: search/katesearchbar.cpp:300
 #, kde-format
+msgctxt "shown after the number of matches or replacements"
+msgid "Too many to highlight."
+msgstr "گەۋدىلەندۈرۈشكە بەك كۆپ."
+
+#: search/katesearchbar.cpp
+#, kde-format
 msgctxt "short translation"
 msgid "1 match found"
 msgid_plural "%1 matches found"

@@ -3708,6 +3708,12 @@ msgstr[0] "%1 件置換しました"
 #, fuzzy, kde-format
 #| msgid "1 match found"
 #| msgid_plural "%1 matches found"
+msgctxt "shown after the number of matches or replacements"
+msgid "Too many to highlight."
+msgstr "多すぎるため強調表示しません。"
+
+#: search/katesearchbar.cpp
+#, kde-format
 msgctxt "short translation"
 msgid "1 match found"
 msgid_plural "%1 matches found"

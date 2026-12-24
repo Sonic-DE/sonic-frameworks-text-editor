@@ -3522,6 +3522,12 @@ msgstr[0] "%1개 바뀜"
 
 #: search/katesearchbar.cpp:300
 #, kde-format
+msgctxt "shown after the number of matches or replacements"
+msgid "Too many to highlight."
+msgstr "너무 많아서 강조할 수 없습니다."
+
+#: search/katesearchbar.cpp
+#, kde-format
 msgctxt "short translation"
 msgid "1 match found"
 msgid_plural "%1 matches found"

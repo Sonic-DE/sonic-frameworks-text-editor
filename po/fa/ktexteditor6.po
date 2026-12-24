@@ -3722,11 +3722,17 @@ msgstr[1] ""
 #: search/katesearchbar.cpp:300
 #, fuzzy, kde-format
 #| msgid "Not found"
+msgctxt "shown after the number of matches or replacements"
+msgid "Too many to highlight."
+msgstr "برای برجسته‌سازی بیش از حد زیاد است."
+
+#: search/katesearchbar.cpp
+#, kde-format
 msgctxt "short translation"
 msgid "1 match found"
 msgid_plural "%1 matches found"
-msgstr[0] "یافت نشد"
-msgstr[1] ""
+msgstr[0] "%1 مورد یافت شد"
+msgstr[1] "%1 مورد یافت شد"
 
 #: search/katesearchbar.cpp:374
 #, fuzzy, kde-format

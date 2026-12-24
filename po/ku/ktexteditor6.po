@@ -3376,11 +3376,17 @@ msgstr[1] "&Biguhare"
 
 #: search/katesearchbar.cpp:300
 #, fuzzy, kde-format
+msgctxt "shown after the number of matches or replacements"
+msgid "Too many to highlight."
+msgstr "Ji bo ronîkirinê pir zêde ne."
+
+#: search/katesearchbar.cpp
+#, kde-format
 msgctxt "short translation"
 msgid "1 match found"
 msgid_plural "%1 matches found"
-msgstr[0] "Ferman nehate dîtin"
-msgstr[1] "Ferman nehate dîtin"
+msgstr[0] "%1 hevberî hate dîtin"
+msgstr[1] "%1 hevberî hatin dîtin"
 
 #: search/katesearchbar.cpp:374
 #, kde-format
