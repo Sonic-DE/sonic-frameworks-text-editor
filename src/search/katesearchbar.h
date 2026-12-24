@@ -179,6 +179,9 @@ private:
     {
         beginFindOrReplaceAll(inputRange, QString(), false);
     };
+    // Shows Cancel and disables the single-step buttons while a find or replace all job runs.
+    KTEXTEDITOR_NO_EXPORT
+    void showFindOrReplaceAllRunning(bool running);
 
     KTEXTEDITOR_NO_EXPORT
     bool isPatternValid() const;

@@ -78,6 +78,7 @@ private Q_SLOTS:
     void testStopRunningReplaceAll_data();
     void testStopRunningReplaceAll();
     void testReplaceAllKeepsItsInput();
+    void testSwitchBarsDuringReplaceAll();
 };
 
 #endif
