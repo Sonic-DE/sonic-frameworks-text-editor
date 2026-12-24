@@ -1012,6 +1012,49 @@ void SearchBarTest::testStopRunningReplaceAll()
     QCOMPARE(doc.text(), original);
 }
 
+void SearchBarTest::testSwitchBarsDuringReplaceAll()
+{
+    QStringList lines(120000, QStringLiteral("x"));
+    for (int i = 0; i < lines.size(); i += 1000) {
+        lines[i] = QStringLiteral("foo");
+    }
+    KTextEditor::DocumentPrivate doc;
+    KTextEditor::ViewPrivate view(&doc, nullptr);
+    view.resize(400, 300);
+    view.show();
+    const QString original = lines.join(QLatin1Char('\n'));
+    doc.setText(original);
+
+    view.find();
+    auto searchBar = view.findChild<KateSearchBar*>();
+    QVERIFY(searchBar);
+    searchBar->enterPowerMode();
+    searchBar->setSearchPattern(QStringLiteral("foo"));
+    searchBar->setReplacementPattern(QStringLiteral("bar"));
+    searchBar->setSelectionOnly(false);
+    searchBar->replaceAll();
+    QVERIFY(!searchBar->m_cancelFindOrReplace);
+
+    // the new replace bar still offers Cancel, and a second start is ignored
+    searchBar->enterIncrementalMode();
+    searchBar->enterPowerMode();
+    QCOMPARE(searchBar->m_powerUi->searchCancelStacked->currentWidget(), searchBar->m_powerUi->cancelPage);
+    QVERIFY(!searchBar->m_powerUi->replaceNext->isEnabled());
+    searchBar->replaceAll();
+    searchBar->findAll();
+
+    QTRY_VERIFY(searchBar->m_cancelFindOrReplace);
+    QVERIFY(!doc.isEditRunning());
+    QCOMPARE(searchBar->m_powerUi->searchCancelStacked->currentWidget(), searchBar->m_powerUi->searchPage);
+    QVERIFY(searchBar->m_powerUi->replaceNext->isEnabled());
+    lines.replaceInStrings(QStringLiteral("foo"), QStringLiteral("bar"));
+    QCOMPARE(doc.text(), lines.join(QLatin1Char('\n')));
+
+    // one undo step for the whole job
+    doc.undo();
+    QCOMPARE(doc.text(), original);
+}
+
 void SearchBarTest::testReplaceAllKeepsItsInput()
 {
     QStringList lines(120000, QStringLiteral("x"));

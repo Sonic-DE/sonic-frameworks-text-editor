@@ -659,6 +659,11 @@ bool KateSearchBar::findOrReplace(SearchDirection searchDirection, const QString
 
 void KateSearchBar::findAll()
 {
+    // A running job uses the working range until it ends
+    if (!m_cancelFindOrReplace) {
+        return;
+    }
+
     // clear highlightings of prior search&replace action
     clearHighlights();
 
@@ -783,13 +788,7 @@ void KateSearchBar::beginFindOrReplaceAll(Range inputRange, const QString &repla
     // Cancel job when user close the document to avoid crash
     connect(m_view->doc(), &KTextEditor::Document::aboutToClose, this, &KateSearchBar::endFindOrReplaceAll);
 
-    if (m_powerUi) {
-        // Offer Cancel button and disable not useful buttons
-        m_powerUi->searchCancelStacked->setCurrentIndex(m_powerUi->searchCancelStacked->indexOf(m_powerUi->cancelPage));
-        m_powerUi->findNext->setEnabled(false);
-        m_powerUi->findPrev->setEnabled(false);
-        m_powerUi->replaceNext->setEnabled(false);
-    }
+    showFindOrReplaceAllRunning(true);
 
     m_highlightRanges.clear();
     m_inputRange = inputRange;
@@ -806,6 +805,18 @@ void KateSearchBar::beginFindOrReplaceAll(Range inputRange, const QString &repla
     m_cancelFindOrReplace = false; // Ensure we have a GO!
 
     findOrReplaceAll();
+}
+
+void KateSearchBar::showFindOrReplaceAllRunning(bool running)
+{
+    if (!m_powerUi) {
+        return;
+    }
+    QWidget* page = running ? m_powerUi->cancelPage : m_powerUi->searchPage;
+    m_powerUi->searchCancelStacked->setCurrentIndex(m_powerUi->searchCancelStacked->indexOf(page));
+    m_powerUi->findNext->setEnabled(!running);
+    m_powerUi->findPrev->setEnabled(!running);
+    m_powerUi->replaceNext->setEnabled(!running);
 }
 
 void KateSearchBar::findOrReplaceAll()
@@ -962,13 +973,8 @@ void KateSearchBar::endFindOrReplaceAll()
     // restore connection
     connect(m_view, &KTextEditor::View::selectionChanged, this, &KateSearchBar::updateSelectionOnly);
 
+    showFindOrReplaceAllRunning(false);
     if (m_powerUi) {
-        // Offer Find and Replace buttons and enable again useful buttons
-        m_powerUi->searchCancelStacked->setCurrentIndex(m_powerUi->searchCancelStacked->indexOf(m_powerUi->searchPage));
-        m_powerUi->findNext->setEnabled(true);
-        m_powerUi->findPrev->setEnabled(true);
-        m_powerUi->replaceNext->setEnabled(true);
-
         // Add to search history
         addCurrentTextToHistory(m_powerUi->pattern);
 
@@ -981,6 +987,11 @@ void KateSearchBar::endFindOrReplaceAll()
 
 void KateSearchBar::replaceAll()
 {
+    // A running job keeps its edit open until it ends
+    if (!m_cancelFindOrReplace) {
+        return;
+    }
+
     // clear prior highlightings (deletes info message if present)
     clearHighlights();
 
@@ -1489,6 +1500,9 @@ void KateSearchBar::enterPowerMode()
                 &QComboBox::customContextMenuRequested,
                 this,
                 qOverload<const QPoint &>(&KateSearchBar::onPowerReplacmentContextMenuRequest));
+
+        // A job started before switching bars is still running
+        showFindOrReplaceAllRunning(!m_cancelFindOrReplace);
     }
 
     // Focus
