@@ -469,11 +469,11 @@ void SearchBarTest::testReplaceInSelectionOnly()
     QCOMPARE(view.selectionRange(), Range(3, 0, 4, 0));
     QVERIFY(bar.selectionOnly());
 
-    // TODO: Make sure deleted parts of the selection range are added back on undo (currently, the MovingRange just moves forward and does not add back the
-    // deleted range) bar.findNext();
-    //
-    // QCOMPARE(view.selectionRange(), Range(1, 0, 2, 0));
-    // QVERIFY(bar.selectionOnly());
+    // Undo gave the deleted lines back to the search range, so the search wraps to its first line
+    bar.findNext();
+
+    QCOMPARE(view.selectionRange(), Range(1, 0, 2, 0));
+    QVERIFY(bar.selectionOnly());
 }
 
 void SearchBarTest::testReplaceAll()
