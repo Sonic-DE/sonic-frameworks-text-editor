@@ -152,7 +152,19 @@ KateSearchBar::KateSearchBar(bool initAsPower, KTextEditor::ViewPrivate *view, K
     };
     KateUndoManager *docUndoManager = view->doc()->undoManager();
     connect(docUndoManager, &KateUndoManager::undoStart, this, setSelectionChangedByUndoRedo);
-    connect(docUndoManager, &KateUndoManager::undoEnd, this, unsetSelectionChangedByUndoRedo);
+    connect(docUndoManager, &KateUndoManager::undoEnd, this, [this]() {
+        m_selectionChangedByUndoRedo = false;
+
+        // Undo inserts whole lines by wrapping the line above, which moves the start of the
+        // remembered search range behind them. Undo selects them again, so take them back in.
+        if (m_workingRange && m_cancelFindOrReplace && selectionOnly() && m_view->selection()) {
+            const Range selection = m_view->selectionRange();
+            const Range searchRange = m_workingRange->toRange();
+            if (searchRange.isValid() && selection.end() == searchRange.start()) {
+                m_workingRange->setRange(Range(selection.start(), searchRange.end()));
+            }
+        }
+    });
     connect(docUndoManager, &KateUndoManager::redoStart, this, setSelectionChangedByUndoRedo);
     connect(docUndoManager, &KateUndoManager::redoEnd, this, unsetSelectionChangedByUndoRedo);
 
