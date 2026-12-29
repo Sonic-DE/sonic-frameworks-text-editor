@@ -2,7 +2,7 @@
 
 Sonic Frameworks Text Editor is the full-featured text editing component built into SonicDE's editors and other apps.
 
-## Unreleased
+## 6.33.0 (2026-12-29)
 
 - Find All and Replace All now tell you when there are too many matches to highlight them all.
 - Switching between the search bar and the replace bar while Replace All is still working keeps the
